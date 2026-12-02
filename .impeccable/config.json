@@ -1,0 +1,24 @@
+{
+  "hook": {
+    "enabled": true,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/pages/gallery.astro"
+        ],
+        "createdAt": "2026-12-02T22:20:27.237Z",
+        "reason": "Claude decided: #lb-img is the lightbox image, src is set by JS when a photo opens and removed on close; no broken box renders because the lightbox is hidden until opened"
+      }
+    ]
+  }
+}

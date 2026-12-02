@@ -1,66 +1,52 @@
 ---
 import { site } from '../data/content';
+import Section from './ui/Section.astro';
+import SectionHeading from './ui/SectionHeading.astro';
+import SubLabel from './ui/SubLabel.astro';
+import Card from './ui/Card.astro';
+import Tag from './ui/Tag.astro';
+import ListItem from './ui/ListItem.astro';
+import CardTitle from './ui/CardTitle.astro';
 ---
-<section id="skills" class="py-24 md:py-32 px-6 bg-white">
-  <div class="max-w-6xl mx-auto">
+<!-- Night band #1 (engineer). Its twin is Hobbies (person): same stage, equal billing. -->
+<Section id="skills" tone="dark">
+  <SectionHeading title="Skills" tone="dark" />
 
-    <div class="reveal">
-      <h2 class="font-display text-4xl md:text-5xl font-black text-stone-900 mb-2">Skills</h2>
-      <span class="block h-1 w-14 bg-blue-900 rounded-full mb-12"></span>
-    </div>
+  <div class="grid md:grid-cols-2 gap-12 md:gap-20">
 
-    <div class="grid md:grid-cols-2 gap-12 md:gap-20">
-
-      <!-- Technical -->
-      <div class="reveal reveal-delay-1">
-        <h3 class="font-display text-xs font-bold uppercase tracking-widest text-stone-400 mb-8">
-          Technical
-        </h3>
-        <div class="grid grid-cols-2 gap-3">
-          {site.skills.technical.map(skill => (
-            <div class="bg-stone-50 border border-stone-100 rounded-2xl p-5 flex flex-col gap-3">
-              <span class="font-display text-base font-bold text-stone-900 leading-snug">{skill.name}</span>
-              <p class="font-body text-xs text-stone-500 leading-relaxed">{skill.blurb}</p>
-            </div>
-          ))}
-        </div>
-
-        <div class="mt-10 pt-8 border-t border-stone-100">
-          <h3 class="font-display text-xs font-bold uppercase tracking-widest text-stone-400 mb-4">
-            Hardware & Tooling
-          </h3>
-          <div class="flex flex-wrap gap-2">
-            {site.skills.hardware.map(h => (
-              <span class="bg-blue-50 text-blue-900 text-xs font-medium font-body px-3 py-1.5 rounded-full">
-                {h}
-              </span>
-            ))}
-          </div>
-        </div>
+    <!-- Technical -->
+    <div class="reveal reveal-delay-1">
+      <SubLabel tone="dark" class="mb-6">Technical</SubLabel>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {site.skills.technical.map(skill => (
+          <Card tone="dark" padding="sm" class="flex flex-col gap-3">
+            <CardTitle as="h4" tone="dark" size="sm">{skill.name}</CardTitle>
+            <p class="font-body text-sm text-night-soft leading-relaxed">{skill.blurb}</p>
+          </Card>
+        ))}
       </div>
 
-      <!-- Soft skills -->
-      <div class="reveal reveal-delay-2">
-        <h3 class="font-display text-xs font-bold uppercase tracking-widest text-stone-400 mb-8">
-          Human
-        </h3>
-        <div class="space-y-4">
-          {site.skills.soft.map(s => (
-            <p class="font-body text-sm text-stone-600 flex gap-2.5 items-start leading-relaxed">
-              <span class="text-lime-500 font-bold shrink-0 mt-px">—</span>
-              <span>{s}</span>
-            </p>
-          ))}
-        </div>
-
-        <div class="mt-12 p-6 rounded-2xl bg-stone-50 border border-stone-100">
-          <p class="font-body text-sm text-stone-500 leading-relaxed italic">
-            "If it doesn't work, I will blame the hardware first. Then I will actually read the datasheet."
-          </p>
+      <div class="mt-12 pt-12 border-t border-night-line">
+        <SubLabel tone="dark" class="mb-6">Hardware & Tooling</SubLabel>
+        <div class="flex flex-wrap gap-2">
+          {site.skills.hardware.map(h => <Tag variant="brand" tone="dark">{h}</Tag>)}
         </div>
       </div>
-
     </div>
+
+    <!-- Soft skills -->
+    <div class="reveal reveal-delay-2">
+      <SubLabel tone="dark" class="mb-6">Human</SubLabel>
+      <ul class="space-y-4 font-body text-sm text-night-soft leading-relaxed">
+        {site.skills.soft.map(s => <ListItem tone="dark">{s}</ListItem>)}
+      </ul>
+
+      <Card tone="dark" padding="sm" class="mt-12">
+        <blockquote class="font-body text-sm text-night-soft leading-relaxed italic">
+          "If it doesn't work, I will blame the hardware first. Then I will actually read the datasheet."
+        </blockquote>
+      </Card>
+    </div>
+
   </div>
-</section>
-
+</Section>

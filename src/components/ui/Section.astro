@@ -1,0 +1,25 @@
+---
+/**
+ * Page section: one vertical rhythm and one container for every section,
+ * so all headings share the same left edge.
+ *
+ * tone: 'light' (stone-50, default) | 'white' | 'dark' (night navy)
+ * Narrow a reading measure INSIDE the section (e.g. max-w-2xl), never the container.
+ */
+interface Props {
+  id?: string;
+  tone?: 'light' | 'white' | 'dark';
+  class?: string;
+}
+const { id, tone = 'light', class: className = '' } = Astro.props;
+const surface = {
+  light: 'bg-stone-50 text-stone-900',
+  white: 'bg-white text-stone-900',
+  dark: 'bg-night text-white',
+}[tone];
+---
+<section id={id} data-tone={tone} class:list={['py-24 md:py-32 px-6', surface, className]}>
+  <div class="max-w-6xl mx-auto">
+    <slot />
+  </div>
+</section>

@@ -1,3 +1,18 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  /* Browser surfaces carry the palette too */
+  ::selection { background-color: theme('colors.brand.ring'); color: theme('colors.brand.DEFAULT'); }
+  [data-tone='dark'] ::selection { background-color: theme('colors.zest.DEFAULT'); color: theme('colors.night.DEFAULT'); }
+
+  :focus-visible { outline: 2px solid theme('colors.brand.DEFAULT'); outline-offset: 3px; border-radius: 4px; }
+  [data-tone='dark'] :focus-visible { outline-color: theme('colors.zest.DEFAULT'); }
+}
+
+@layer base {
+  /* Line breaks: headings balance their lines; prose avoids single-word last lines */
+  h1, h2, h3, h4 { text-wrap: balance; }
+  p, li, blockquote, figcaption { text-wrap: pretty; }
+}

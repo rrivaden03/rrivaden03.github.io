@@ -1,0 +1,25 @@
+---
+/**
+ * Section title: h2 + accent bar + optional intro, with one fixed gap to the content below.
+ * The bar is brand navy on light surfaces and zest lime on dark ones (navy disappears on night).
+ */
+interface Props {
+  title: string;
+  intro?: string;
+  tone?: 'light' | 'dark';
+}
+const { title, intro, tone = 'light' } = Astro.props;
+const dark = tone === 'dark';
+---
+<div class="reveal mb-12 md:mb-16">
+  <h2 class:list={['font-display text-4xl md:text-5xl font-bold mb-3', dark ? 'text-white' : 'text-stone-900']}>
+    {title}
+  </h2>
+  <span aria-hidden="true" class:list={['block h-1 w-14 rounded-full', dark ? 'bg-zest' : 'bg-brand']}></span>
+  {intro && (
+    <p class:list={['mt-6 max-w-2xl font-body text-base md:text-lg leading-relaxed', dark ? 'text-night-soft' : 'text-stone-600']}>
+      {intro}
+    </p>
+  )}
+  <slot />
+</div>

@@ -47,12 +47,12 @@ export const site = {
 
   experience: [
     {
-      company: 'Radio Systems PetSafe Europe Ltd (PetSafe Brands, but in Europe)',
+      company: 'PetSafe Brands — Europe',
+      legalName: 'Radio Systems PetSafe Europe Ltd',
       role: 'Firmware & IoT Software Engineer',
       location: 'Dundalk, Ireland',
       period: '2020 — Present',
       current: true,
-      tenureNote: '9+ yrs · same company',
       bullets: [
         'Develop firmware for IoT pet products — smart feeders, automatic litterboxes, GPS trackers, and containment systems',
         'Architect a shared embedded platform covering device provisioning, cloud communication, and OTA firmware updates',
@@ -67,7 +67,8 @@ export const site = {
       },
     },
     {
-      company: 'PetSafe Brands (formerly Radio Systems Corporation)',
+      company: 'PetSafe Brands — USA',
+      legalName: 'formerly Radio Systems Corporation',
       role: 'Firmware & IoT Software Engineer',
       location: 'Knoxville, TN, USA',
       period: '2017 — 2020',
@@ -86,10 +87,10 @@ export const site = {
   ],
 
   hobbies: [
-    { name: 'Tennis', blurb: 'Doubles champion. Serves still pending.', badge: '🏆 Doubles Champs', image: tennisImg, alt: 'Romina and her Leinster League tennis team holding championship shields at Carlow LTC', objectPos: '60% 50%', scale: 1.2 },
+    { name: 'Tennis', blurb: 'Doubles champion. Serves still pending.', badge: 'Doubles Champs', image: tennisImg, alt: 'Romina and her Leinster League tennis team holding championship shields at Carlow LTC', objectPos: '60% 50%', scale: 1.2 },
     { name: 'Photography', blurb: 'Phone in hand. The crow didn\'t even flinch.', image: cliffsImg, alt: 'A crow perched at the Cliffs of Moher, Ireland', objectPos: 'center' },
-    { name: 'Reading', color: 'bg-sky-400 text-white', blurb: 'Dark, tense, mysterious, and somehow also hopeful.', progress: { current: 25, goal: 53 }, genres: ['Thriller', 'Sci-Fi', 'Romance', 'Historical Fiction', 'Non-Fiction'] },
-    { name: '& Also', color: 'bg-stone-700 text-white', also: [
+    { name: 'Reading', blurb: 'Dark, tense, mysterious, and somehow also hopeful.', progress: { current: 25, goal: 53 }, genres: ['Thriller', 'Sci-Fi', 'Romance', 'Historical Fiction', 'Non-Fiction'] },
+    { name: '& Also', also: [
       'On repeat today: Billy Talent, Rawayana, Bad Bunny, Gorillaz. The algorithm has trust issues.',
       'The sketchbook is full of promising first pages.',
       'Sushi. Non-negotiable.',
@@ -100,10 +101,10 @@ export const site = {
   journey: {
     tagline: "Left home with two suitcases. This is where they've been.",
     stops: [
-      { city: 'Valencia', country: 'Venezuela', flag: '🇻🇪', note: 'Home. The reference point for everywhere else.', home: true },
-      { city: 'Ames', country: 'Iowa, USA', flag: '🇺🇸', note: 'Cold winters, a Computer Engineering degree, and the first real taste of far from home.' },
-      { city: 'Knoxville', country: 'Tennessee, USA', flag: '🇺🇸', note: 'First job. First IoT product. The company liked it enough to bring me to Europe.' },
-      { city: 'Dundalk', country: 'Ireland', flag: '🇮🇪', note: "Didn't see this coming. Now it's home.", current: true },
+      { city: 'Valencia', country: 'Venezuela', flag: 've' as const, note: 'Home. The reference point for everywhere else.', home: true },
+      { city: 'Ames', country: 'Iowa, USA', flag: 'us' as const, note: 'Cold winters, a Computer Engineering degree, and the first real taste of far from home.' },
+      { city: 'Knoxville', country: 'Tennessee, USA', flag: 'us' as const, note: 'First job. First IoT product. The company liked it enough to bring me to Europe.' },
+      { city: 'Dundalk', country: 'Ireland', flag: 'ie' as const, note: "Didn't see this coming. Now it's home.", current: true },
     ],
   },
 

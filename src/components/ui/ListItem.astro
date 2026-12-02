@@ -1,0 +1,14 @@
+---
+/**
+ * The one list bullet: a lime dash. Use inside a <ul>.
+ */
+interface Props {
+  tone?: 'light' | 'dark';
+  class?: string;
+}
+const { tone = 'light', class: className = '' } = Astro.props;
+---
+<li class:list={['flex gap-2.5 items-start', className]}>
+  <span aria-hidden="true" class:list={['font-semibold shrink-0', tone === 'dark' ? 'text-zest' : 'text-zest-strong']}>—</span>
+  <span><slot /></span>
+</li>

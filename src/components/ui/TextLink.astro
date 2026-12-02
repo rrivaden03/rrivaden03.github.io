@@ -1,0 +1,29 @@
+---
+/**
+ * The one "go somewhere" text link (profiles, gallery, project sites).
+ * external: opens in a new tab and shows the arrow pointing out of the box.
+ * 44px tall hit area; keep it in the bottom-left of a card.
+ */
+interface Props {
+  href: string;
+  tone?: 'light' | 'dark';
+  external?: boolean;
+  class?: string;
+}
+const { href, tone = 'light', external = false, class: className = '' } = Astro.props;
+---
+<a
+  href={href}
+  {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+  class:list={[
+    'inline-flex items-center gap-1.5 min-h-11 font-body text-sm font-medium transition-colors',
+    tone === 'dark' ? 'text-night-soft hover:text-zest' : 'text-stone-600 hover:text-brand',
+    className,
+  ]}
+>
+  <slot />
+  {external
+    ? <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+    : <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>}
+  {external && <span class="sr-only">(opens in a new tab)</span>}
+</a>

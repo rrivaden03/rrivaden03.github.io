@@ -1,223 +1,199 @@
 ---
 import { Image } from 'astro:assets';
 import { site } from '../data/content';
+import Section from './ui/Section.astro';
+import SectionHeading from './ui/SectionHeading.astro';
+import SubLabel from './ui/SubLabel.astro';
+import Card from './ui/Card.astro';
+import Tag from './ui/Tag.astro';
+import ListItem from './ui/ListItem.astro';
+import CardTitle from './ui/CardTitle.astro';
+import TextLink from './ui/TextLink.astro';
+import { galleryImage } from '../data/galleryImages';
+
+const tennis = site.hobbies.find(h => h.name === 'Tennis')!;
+const photography = site.hobbies.find(h => h.name === 'Photography')!;
+const reading = site.hobbies.find(h => h.name === 'Reading')!;
+const also = site.hobbies.find(h => h.name === '& Also')!;
+const teaser = site.gallery.filter(p => !p.portrait).slice(0, 3);
+// Hand-edited numbers: no matches yet shows a dash, not NaN
+const played = site.tennisCard.wins + site.tennisCard.losses;
+const winRate = played > 0 ? `${Math.round(site.tennisCard.wins / played * 100)}%` : '—';
+// The current read's genre always appears in the genre list (one source of truth)
+const genres = [...new Set([...(reading.genres ?? []), site.now.reading.genre])];
+const { current: booksRead, goal: bookGoal } = reading.progress!;
+const readPct = bookGoal > 0 ? Math.round(booksRead / bookGoal * 100) : 0;
+// The bar stops at full; the label can still say 112%
+const readBar = Math.min(readPct, 100);
 ---
-<section id="hobbies" class="py-24 md:py-32 px-6 bg-stone-900">
-  <div class="max-w-6xl mx-auto">
+<Section id="hobbies" tone="dark">
+  <SectionHeading
+    tone="dark"
+    title="Beyond the Code"
+    intro="What keeps me going when the compiler finally stops yelling at me."
+  />
 
+  <div class="space-y-16 md:space-y-20">
+
+    <!-- Tennis: photo + season record together -->
     <div class="reveal">
-      <h2 class="font-display text-4xl md:text-5xl font-black text-white mb-2">Beyond the Code</h2>
-      <span class="block h-1 w-14 bg-lime-400 rounded-full mb-4"></span>
-      <p class="font-body text-stone-400 mb-12 text-base max-w-lg">
-        What keeps me going when the compiler finally stops yelling at me.
-      </p>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      {site.hobbies.map((hobby, i) => (
-        hobby.image ? (
-          /* Photo card */
-          <div
-            class={`reveal reveal-delay-${(i % 4) + 1} group relative rounded-2xl overflow-hidden transition-transform duration-200 hover:-translate-y-1 cursor-default aspect-[4/3]`}
-          >
-            <Image
-              src={hobby.image}
-              alt={hobby.alt ?? hobby.name}
-              loading="lazy"
-              decoding="async"
-              style={`--s: ${hobby.scale ?? 1}; object-position: ${hobby.objectPos ?? 'center'}; transform-origin: ${hobby.objectPos ?? 'center'}`}
-              class="photo-img absolute inset-0 w-full h-full object-cover transition-[transform] duration-500"
-            />
-            <div class="absolute inset-0 bg-gradient-to-t from-stone-900/75 via-stone-900/10 to-transparent"></div>
-            <div class="absolute bottom-4 left-4 right-4">
-              {hobby.blurb && (
-                <p class="font-body text-white/80 text-xs mb-2.5 leading-relaxed">{hobby.blurb}</p>
-              )}
-              <div class="flex items-center gap-2">
-                <span class="bg-stone-900/60 backdrop-blur-sm text-white text-xs font-bold font-body px-3 py-1.5 rounded-full">
-                  {hobby.name}
-                </span>
-                {hobby.badge && (
-                  <span class="bg-lime-400/90 backdrop-blur-sm text-stone-900 text-xs font-bold font-body px-3 py-1.5 rounded-full">
-                    {hobby.badge}
-                  </span>
-                )}
-                {hobby.name === 'Photography' && (
-                  <a
-                    href="/gallery"
-                    class="bg-lime-400/90 backdrop-blur-sm text-stone-900 text-xs font-bold font-body px-3 py-1.5 rounded-full hover:bg-lime-400 transition-colors"
-                  >
-                    See all →
-                  </a>
-                )}
-              </div>
-            </div>
-          </div>
-        ) : hobby.also ? (
-          /* & Also card */
-          <div class={`reveal reveal-delay-${(i % 4) + 1} rounded-2xl p-7 md:p-9 ${hobby.color} transition-transform duration-200 hover:-translate-y-1 cursor-default`}>
-            <h3 class="font-display text-2xl md:text-3xl font-black mb-5">{hobby.name}</h3>
-            <div class="space-y-2.5">
-              {hobby.also.map((line: string) => (
-                <p class="font-body text-sm text-white/80 flex gap-2.5 items-start">
-                  <span class="text-lime-400 font-bold shrink-0">—</span>
-                  <span>{line}</span>
-                </p>
-              ))}
-            </div>
-          </div>
-        ) : (
-          /* Color card */
-          <div class={`reveal reveal-delay-${(i % 4) + 1} rounded-2xl p-7 md:p-9 ${hobby.color} transition-transform duration-200 hover:-translate-y-1 cursor-default`}>
-            <h3 class="font-display text-2xl md:text-3xl font-black mb-3">{hobby.name}</h3>
-            <p class="font-body text-sm md:text-base opacity-75 leading-relaxed mb-4">{hobby.blurb}</p>
-            {hobby.progress && (
-              <div>
-                <div class="flex justify-between items-baseline mb-1.5">
-                  <span class="font-body text-xs font-semibold opacity-90">{hobby.progress.current} of {hobby.progress.goal} books</span>
-                  <span class="font-body text-xs opacity-60">{Math.round((hobby.progress.current / hobby.progress.goal) * 100)}%</span>
-                </div>
-                <div class="h-1.5 bg-white/30 rounded-full overflow-hidden">
-                  <div class="h-full bg-white rounded-full" style={`width: ${(hobby.progress.current / hobby.progress.goal) * 100}%`}></div>
-                </div>
-              </div>
+      <SubLabel tone="dark" class="mb-6">Tennis</SubLabel>
+      <div class="grid lg:grid-cols-5 gap-4">
+        <div class="relative rounded-2xl overflow-hidden aspect-[4/3] lg:aspect-auto lg:col-span-2 min-h-[16rem]">
+          <Image
+            src={tennis.image!}
+            alt={tennis.alt ?? tennis.name}
+            widths={[480, 800, 1200]}
+            sizes="(min-width: 1024px) 460px, (min-width: 640px) 90vw, 100vw"
+            loading="lazy"
+            decoding="async"
+            style={`--s: ${tennis.scale ?? 1}; object-position: ${tennis.objectPos ?? 'center'}; transform-origin: ${tennis.objectPos ?? 'center'}`}
+            class="photo-img absolute inset-0 w-full h-full object-cover"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-night/85 via-night/10 to-transparent"></div>
+          <div class="absolute bottom-4 left-4 right-4 flex flex-wrap items-end justify-between gap-2">
+            <p class="font-body text-white text-sm leading-relaxed">{tennis.blurb}</p>
+            {tennis.badge && (
+              <Tag variant="zest">{tennis.badge}</Tag>
             )}
-            {hobby.genres && (
-              <div class="flex flex-wrap gap-2 mt-4">
-                {hobby.genres.map((g: string) => (
-                  <span class="bg-white/20 text-white text-xs font-medium font-body px-3 py-1 rounded-full">{g}</span>
+          </div>
+        </div>
+
+        <Card tone="dark" class="lg:col-span-3 flex flex-col">
+          <div class="flex items-center justify-between mb-8">
+            <SubLabel as="p" tone="dark">{site.tennisCard.club}</SubLabel>
+            <Tag variant="zest" tone="dark">{site.tennisCard.year}</Tag>
+          </div>
+
+          <div class="flex justify-around text-center mb-8 tabular-nums">
+            <div>
+              <p class="font-display font-bold text-white leading-none mb-2" style="font-size: clamp(2.8rem, 7vw, 4.5rem);">{site.tennisCard.wins}</p>
+              <SubLabel as="p" tone="dark">Wins</SubLabel>
+            </div>
+            <div>
+              <p class="font-display font-bold text-white leading-none mb-2" style="font-size: clamp(2.8rem, 7vw, 4.5rem);">{site.tennisCard.losses}</p>
+              <SubLabel as="p" tone="dark">Losses</SubLabel>
+            </div>
+            <div>
+              <p class="font-display font-bold text-zest leading-none mb-2" style="font-size: clamp(2.8rem, 7vw, 4.5rem);">{winRate}</p>
+              <SubLabel as="p" tone="dark">Win Rate</SubLabel>
+            </div>
+          </div>
+
+          <div class="mt-auto border-t border-night-line pt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-0">
+            <div>
+              <SubLabel as="p" tone="dark" class="mb-2">Status</SubLabel>
+              <p class="font-body text-night-soft text-sm">{site.tennisCard.status}</p>
+            </div>
+            <div class="sm:border-l sm:border-night-line sm:pl-6">
+              <SubLabel as="p" tone="dark" class="mb-2">Season Highlights</SubLabel>
+              <ul class="space-y-1.5">
+                {site.tennisCard.achievements.map((achievement) => (
+                  <li class="flex gap-2 font-display font-bold text-white text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 mt-0.5 text-zest"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span>{achievement}</span></li>
                 ))}
-              </div>
-            )}
-            {hobby.name === 'Reading' && (
-              <a href={site.social.goodreads} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 mt-5 font-body text-xs text-white/60 hover:text-white transition-colors">
-                Goodreads →
-              </a>
-            )}
+              </ul>
+            </div>
           </div>
-        )
-      ))}
+
+          <TextLink href={site.social.tennis} tone="dark" external class="mt-4 self-start">Tennis Ireland profile</TextLink>
+        </Card>
+      </div>
     </div>
 
-    <!-- Tennis stats card -->
-    <div class="reveal mt-4 rounded-2xl bg-stone-800 border border-stone-700/50 p-7 md:p-9">
-
-      <div class="flex items-center justify-between mb-8">
-        <p class="font-body text-xs font-bold uppercase tracking-widest text-stone-400">{site.tennisCard.club}</p>
-        <span class="bg-lime-400/20 text-lime-400 text-xs font-bold font-body px-3 py-1.5 rounded-full">🎾 {site.tennisCard.year}</span>
-      </div>
-
-      <div class="flex justify-around text-center mb-8">
-        <div>
-          <p class="font-display font-black text-white leading-none mb-2" style="font-size: clamp(2.8rem, 7vw, 4.5rem);">{site.tennisCard.wins}</p>
-          <p class="font-body text-xs font-bold uppercase tracking-widest text-stone-400">Wins</p>
-        </div>
-        <div>
-          <p class="font-display font-black text-white leading-none mb-2" style="font-size: clamp(2.8rem, 7vw, 4.5rem);">{site.tennisCard.losses}</p>
-          <p class="font-body text-xs font-bold uppercase tracking-widest text-stone-400">Losses</p>
-        </div>
-        <div>
-          <p class="font-display font-black text-lime-400 leading-none mb-2" style="font-size: clamp(2.8rem, 7vw, 4.5rem);">{Math.round(site.tennisCard.wins / (site.tennisCard.wins + site.tennisCard.losses) * 100)}%</p>
-          <p class="font-body text-xs font-bold uppercase tracking-widest text-stone-400">Win Rate</p>
-        </div>
-      </div>
-
-
-      <div class="border-t border-stone-700 pt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-0">
-        <div>
-          <p class="font-body text-xs font-bold uppercase tracking-widest text-stone-500 mb-2">Status</p>
-          <p class="font-body text-stone-200 text-sm">{site.tennisCard.status}</p>
-        </div>
-        <div class="sm:border-l sm:border-stone-700 sm:pl-6">
-          <p class="font-body text-xs font-bold uppercase tracking-widest text-stone-500 mb-2">Season Highlights</p>
-          {site.tennisCard.achievements.map((achievement) => (
-            <p class="font-display font-bold text-white text-sm mb-1 last:mb-0">🏆 {achievement}</p>
-          ))}
-        </div>
-      </div>
-
-      <div class="mt-5 flex justify-end">
-        <a
-          href={site.social.tennis}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="font-body text-xs text-stone-500 hover:text-stone-300 transition-colors flex items-center gap-1.5"
-        >
-          Tennis Ireland profile →
+    <!-- Photography: one row of tiles, the crow first -->
+    <div class="reveal">
+      <SubLabel tone="dark" class="mb-6">Photography</SubLabel>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <a href="/gallery" class="group relative rounded-xl overflow-hidden aspect-[4/3] block">
+          <Image
+            src={photography.image!}
+            alt={photography.alt ?? photography.name}
+            widths={[320, 560, 800]}
+            sizes="(min-width: 1152px) 280px, (min-width: 768px) 24vw, 48vw"
+            loading="lazy"
+            decoding="async"
+            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-night/85 via-transparent to-transparent"></div>
+          <p class="absolute bottom-0 left-0 right-0 p-3 font-body text-xs text-white leading-relaxed">{photography.blurb}</p>
         </a>
-      </div>
-
-    </div>
-
-    <!-- Gallery teaser -->
-    <div class="reveal mt-4">
-      <div class="grid grid-cols-3 gap-3">
-        {site.gallery.filter(p => !p.portrait).slice(0, 3).map(photo => (
+        {teaser.map(photo => (
           <a href="/gallery" class="group relative rounded-xl overflow-hidden aspect-[4/3] block">
-            <img
-              src={photo.src}
+            <Image
+              src={galleryImage(photo.src)}
               alt={photo.alt}
+              widths={[320, 560, 800]}
+              sizes="(min-width: 1152px) 280px, (min-width: 768px) 24vw, 48vw"
               loading="lazy"
               decoding="async"
               class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
             />
-            <div class="absolute inset-0 bg-gradient-to-t from-stone-900/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            <div class="absolute bottom-0 left-0 right-0 p-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-              <span class="font-body text-xs font-semibold text-white">{photo.caption}</span>
-            </div>
+            <div class="absolute inset-0 bg-gradient-to-t from-night/85 via-transparent to-transparent"></div>
+            <p class="absolute bottom-0 left-0 right-0 p-3 font-body text-xs text-white leading-relaxed">{photo.caption}</p>
           </a>
         ))}
       </div>
-      <div class="mt-3 flex justify-end">
-        <a href="/gallery" class="font-body text-sm text-stone-400 hover:text-lime-400 transition-colors flex items-center gap-1.5">
-          View all {site.gallery.length} photos
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-      </div>
+      <TextLink href="/gallery" tone="dark" class="mt-3">View all {site.gallery.length} photos</TextLink>
     </div>
 
-    <!-- Right Now strip -->
-    <div class="reveal mt-10 rounded-2xl bg-stone-800/60 border border-stone-700/50 p-6 md:p-8">
-      <div class="flex items-center gap-2 mb-7">
-        <span class="w-2 h-2 rounded-full bg-lime-400 animate-pulse shrink-0"></span>
-        <span class="font-body text-xs font-bold uppercase tracking-widest text-stone-400">Right Now</span>
-      </div>
+    <!-- Reading, watching & the rest -->
+    <div class="reveal">
+      <SubLabel tone="dark" class="mb-6">Reading, Watching &amp; More</SubLabel>
+      <div class="grid md:grid-cols-2 gap-4">
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-0 sm:divide-x sm:divide-stone-700">
+        <Card tone="dark" class="flex flex-col">
+          <CardTitle as="h4" tone="dark" class="mb-2">Reading</CardTitle>
+          <p class="font-body text-sm text-night-soft leading-relaxed mb-6">{reading.blurb}</p>
 
-        <div class="sm:pr-8">
-          <p class="font-body text-xs text-stone-500 uppercase tracking-wider mb-2">Reading</p>
-          <p class="font-display font-bold text-white text-lg leading-snug">{site.now.reading.title}</p>
-          <span class="inline-block mt-2 mb-2 bg-sky-400/20 text-sky-400 text-sm font-bold font-body px-3 py-1 rounded-full">{site.now.reading.genre}</span>
-          <p class="font-body text-stone-400 text-sm">{site.now.reading.author}</p>
-          <p class="font-body text-stone-300 text-sm mt-1 italic">{site.now.reading.take}</p>
-          <a href={site.social.goodreads} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 mt-4 font-body text-xs text-stone-500 hover:text-stone-300 transition-colors">
-            Goodreads →
-          </a>
-        </div>
+          <SubLabel as="p" tone="dark" class="mb-2">Currently</SubLabel>
+          <p class="font-display font-bold text-white text-base leading-snug">{site.now.reading.title}</p>
+          <p class="font-body text-night-muted text-sm">{site.now.reading.author} · {site.now.reading.genre}</p>
+          <p class="font-body text-night-soft text-sm mt-2 italic">{site.now.reading.take}</p>
 
-        <div class="sm:pl-8">
-          <p class="font-body text-xs text-stone-500 uppercase tracking-wider mb-2">Last Watched</p>
-          <p class="font-display font-bold text-white text-lg leading-snug">{site.now.watching.title}</p>
-          <span class="inline-block mt-2 mb-2 bg-rose-400/20 text-rose-400 text-sm font-bold font-body px-3 py-1 rounded-full">{site.now.watching.genre}</span>
-          <p class="font-body text-stone-400 text-sm">{site.now.watching.type}</p>
-          <p class="font-body text-stone-300 text-sm mt-1 italic">{site.now.watching.take}</p>
-          <a href={site.social.letterboxd} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 mt-4 font-body text-xs text-stone-500 hover:text-stone-300 transition-colors">
-            Letterboxd →
-          </a>
+          <div class="mt-6">
+            <div class="flex justify-between items-baseline mb-1.5 tabular-nums">
+              <span class="font-body text-xs font-semibold text-white">{booksRead} of {bookGoal} books this year</span>
+              <span class="font-body text-xs font-semibold text-zest">{readPct}%</span>
+            </div>
+            <div class="h-1.5 bg-night-line rounded-full overflow-hidden">
+              <div class="h-full bg-zest rounded-full" style={`width: ${readBar}%`}></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 mt-5">
+            {genres.map((g: string) => <Tag tone="dark">{g}</Tag>)}
+          </div>
+
+          <TextLink href={site.social.goodreads} tone="dark" external class="mt-auto pt-4 self-start">Goodreads profile</TextLink>
+        </Card>
+
+        <!-- Right column: two shorter cards stacked so heights balance against Reading -->
+        <div class="flex flex-col gap-4">
+        <Card tone="dark" class="flex flex-col">
+          <CardTitle as="h4" tone="dark" class="mb-4">Watching</CardTitle>
+          <SubLabel as="p" tone="dark" class="mb-2">Last Watched</SubLabel>
+          <p class="font-display font-bold text-white text-base leading-snug">{site.now.watching.title}</p>
+          <p class="font-body text-night-muted text-sm">{site.now.watching.type} · {site.now.watching.genre}</p>
+          <p class="font-body text-night-soft text-sm mt-2 italic">{site.now.watching.take}</p>
+          <TextLink href={site.social.letterboxd} tone="dark" external class="pt-4 self-start">Letterboxd profile</TextLink>
+        </Card>
+
+        <Card tone="dark" class="flex-1">
+          <CardTitle as="h4" tone="dark" class="mb-4">{also.name}</CardTitle>
+          <ul class="space-y-2.5 font-body text-sm text-night-soft">
+            {also.also!.map((line: string) => <ListItem tone="dark">{line}</ListItem>)}
+          </ul>
+        </Card>
         </div>
 
       </div>
     </div>
 
   </div>
-</section>
+</Section>
 
 <style>
   .photo-img {
     transform: scale(var(--s, 1));
-  }
-  .group:hover .photo-img {
-    transform: scale(calc(var(--s, 1) * 1.08));
   }
 </style>

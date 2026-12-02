@@ -1,0 +1,24 @@
+---
+/**
+ * The one content card. Static (no hover lift/shadow): only links get hover states.
+ *
+ * tone:    'light' — white card with stone-200 border (reads on stone-50 and white sections)
+ *          'dark'  — night-raised card with night-line border (for dark sections)
+ * padding: 'md' p-6 md:p-8 (default) | 'sm' p-5 for dense grids
+ */
+interface Props {
+  tone?: 'light' | 'dark';
+  padding?: 'sm' | 'md';
+  as?: 'div' | 'article' | 'li';
+  class?: string;
+}
+const { tone = 'light', padding = 'md', as: Tag = 'div', class: className = '' } = Astro.props;
+---
+<Tag class:list={[
+  'rounded-2xl border',
+  tone === 'dark' ? 'bg-night-raised border-night-line text-white' : 'bg-white border-stone-200 text-stone-900',
+  padding === 'sm' ? 'p-5' : 'p-6 md:p-8',
+  className,
+]}>
+  <slot />
+</Tag>

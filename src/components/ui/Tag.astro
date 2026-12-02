@@ -1,0 +1,35 @@
+---
+/**
+ * Pill tag. Colour carries meaning, never decoration:
+ *   neutral — personal facts, languages, topics
+ *   brand   — engineering: silicon, stack, protocols, tools
+ *   zest    — current / now / live
+ */
+interface Props {
+  variant?: 'neutral' | 'brand' | 'zest';
+  tone?: 'light' | 'dark';
+  size?: 'sm' | 'md';
+  class?: string;
+}
+const { variant = 'neutral', tone = 'light', size = 'sm', class: className = '' } = Astro.props;
+const colors = {
+  light: {
+    neutral: 'bg-stone-100 text-stone-700',
+    brand: 'bg-brand-soft text-brand',
+    zest: 'bg-zest-soft text-zest-ink',
+  },
+  dark: {
+    neutral: 'bg-white/10 text-night-soft',
+    brand: 'bg-blue-400/15 text-brand-light',
+    zest: 'bg-zest/15 text-zest',
+  },
+}[tone][variant];
+---
+<span class:list={[
+  'inline-flex items-center gap-1.5 rounded-full font-body font-medium',
+  size === 'md' ? 'text-sm px-4 py-1.5' : 'text-xs px-3 py-1',
+  colors,
+  className,
+]}>
+  <slot />
+</span>

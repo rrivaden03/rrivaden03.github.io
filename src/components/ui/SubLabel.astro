@@ -1,0 +1,19 @@
+---
+/**
+ * The one sub-section label: small uppercase display type.
+ * Colours pass AA on their surface (stone-500 on light, night-muted on dark).
+ */
+interface Props {
+  as?: 'h3' | 'h4' | 'p';
+  tone?: 'light' | 'dark';
+  class?: string;
+}
+const { as: Tag = 'h3', tone = 'light', class: className = '' } = Astro.props;
+---
+<Tag class:list={[
+  'font-display text-xs font-bold uppercase tracking-widest',
+  tone === 'dark' ? 'text-night-muted' : 'text-stone-500',
+  className,
+]}>
+  <slot />
+</Tag>

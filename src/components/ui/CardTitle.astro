@@ -1,0 +1,21 @@
+---
+/**
+ * The one card title. One size for every card (dense cards use size="sm"),
+ * always smaller than the section heading and larger than SubLabel.
+ */
+interface Props {
+  as?: 'h3' | 'h4' | 'p' | 'span';
+  tone?: 'light' | 'dark';
+  size?: 'sm' | 'md';
+  class?: string;
+}
+const { as: El = 'h3', tone = 'light', size = 'md', class: className = '' } = Astro.props;
+---
+<El class:list={[
+  'font-display font-bold leading-snug',
+  size === 'sm' ? 'text-base' : 'text-lg',
+  tone === 'dark' ? 'text-white' : 'text-stone-900',
+  className,
+]}>
+  <slot />
+</El>

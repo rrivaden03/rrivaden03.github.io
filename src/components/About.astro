@@ -2,52 +2,41 @@
 import { Image } from 'astro:assets';
 import profileImg from '../assets/profile.jpg';
 import { site } from '../data/content';
+import Section from './ui/Section.astro';
+import SectionHeading from './ui/SectionHeading.astro';
+import SubLabel from './ui/SubLabel.astro';
+import Card from './ui/Card.astro';
+import Tag from './ui/Tag.astro';
+import ListItem from './ui/ListItem.astro';
+import Flag from './ui/Flag.astro';
 ---
-<section id="about" class="py-24 md:py-32 px-6">
-  <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-16 items-center">
+<Section id="about">
+  <div class="grid md:grid-cols-2 gap-16 items-center">
 
     <!-- Text -->
-    <div class="reveal">
-      <h2 class="font-display text-4xl md:text-5xl font-black text-stone-900 mb-2">About Me</h2>
-      <span class="block h-1 w-14 bg-blue-900 rounded-full mb-8"></span>
+    <div>
+      <SectionHeading title="About Me" />
 
-      <div class="space-y-4 text-stone-600 leading-relaxed text-base md:text-lg">
+      <div class="reveal space-y-4 text-stone-600 leading-relaxed text-base md:text-lg">
         {site.about.map(p => <p>{p}</p>)}
       </div>
 
-      <div class="mt-8 flex flex-wrap gap-2">
-        <span class="bg-blue-50 text-blue-900 px-4 py-1.5 rounded-full text-sm font-medium font-body">
-          🇻🇪 Venezuelan
-        </span>
-        <span class="bg-stone-100 text-stone-700 px-4 py-1.5 rounded-full text-sm font-medium font-body">
-          🇮🇪 Based in Ireland
-        </span>
-        <span class="bg-lime-100 text-lime-700 px-4 py-1.5 rounded-full text-sm font-medium font-body">
-          IoT & Firmware
-        </span>
-        <span class="bg-sky-100 text-sky-700 px-4 py-1.5 rounded-full text-sm font-medium font-body">
-          AWS Cloud
-        </span>
-        <span class="bg-stone-100 text-stone-700 px-4 py-1.5 rounded-full text-sm font-medium font-body">
-          💬 Native Spanish
-        </span>
-        <span class="bg-stone-100 text-stone-700 px-4 py-1.5 rounded-full text-sm font-medium font-body">
-          🇺🇸 Native-level English
-        </span>
-        <span class="bg-stone-100 text-stone-700 px-4 py-1.5 rounded-full text-sm font-medium font-body">
-          🇩🇪 Learning German
-        </span>
+      <div class="reveal mt-8 flex flex-wrap gap-2">
+        <Tag size="md"><Flag code="ve" /> Venezuelan</Tag>
+        <Tag size="md"><Flag code="ie" /> Based in Ireland</Tag>
+        <Tag size="md" variant="brand">IoT & Firmware</Tag>
+        <Tag size="md" variant="brand">AWS Cloud</Tag>
+        <Tag size="md">Native Spanish</Tag>
+        <Tag size="md"><Flag code="us" /> Native-level English</Tag>
+        <Tag size="md"><Flag code="de" /> Learning German</Tag>
       </div>
     </div>
 
     <!-- Photo -->
     <div class="reveal reveal-delay-2 flex flex-col items-center md:items-end gap-6">
-      <div class="relative">
-        <!-- Offset decorative circle -->
-        <div class="absolute -bottom-3 -right-3 w-full h-full rounded-full bg-blue-100"></div>
-        <!-- Navy ring -->
-        <div class="absolute inset-0 rounded-full ring-4 ring-blue-900/10 z-10 pointer-events-none"></div>
-        <div class="relative w-64 h-64 sm:w-72 sm:h-72 md:w-80 md:h-80 rounded-full overflow-hidden bg-stone-200 shadow-xl">
+      <!-- Plain portrait: same corners, border and width as the facts card under it -->
+      <div>
+        <div class="w-64 h-64 sm:w-72 sm:h-72 md:w-80 md:h-80 rounded-2xl overflow-hidden bg-stone-200 border border-stone-200">
           <Image
             src={profileImg}
             alt="Romina Rivadeneira"
@@ -60,37 +49,35 @@ import { site } from '../data/content';
       </div>
 
       <!-- Personal facts card -->
-      <div class="w-64 sm:w-72 md:w-80 bg-stone-50 border border-stone-200 rounded-2xl px-5 py-4 space-y-2.5">
-        {site.personalFacts.map(fact => (
-          <p class="font-body text-sm text-stone-600 flex gap-2.5 items-start">
-            <span class="text-lime-500 font-bold shrink-0 mt-px">—</span>
-            <span>{fact}</span>
-          </p>
-        ))}
-      </div>
+      <Card padding="sm" class="w-64 sm:w-72 md:w-80">
+        <ul class="space-y-2.5 font-body text-sm text-stone-600">
+          {site.personalFacts.map(fact => <ListItem>{fact}</ListItem>)}
+        </ul>
+      </Card>
     </div>
 
   </div>
 
   <!-- Life journey -->
-  <div class="reveal max-w-6xl mx-auto mt-12 pt-10 border-t border-stone-100">
-    <p class="font-body text-sm text-stone-400 italic mb-10">{site.journey.tagline}</p>
+  <div class="reveal mt-16 pt-12 border-t border-stone-200">
+    <SubLabel class="mb-3">Journey</SubLabel>
+    <p class="font-body text-sm text-stone-500 italic mb-10">{site.journey.tagline}</p>
 
     <!-- Desktop horizontal timeline -->
     <div class="hidden sm:grid grid-cols-4 relative">
-      <div class="absolute left-[12.5%] right-[12.5%] top-[18px] h-px bg-stone-200 z-0"></div>
+      <div class="absolute left-[18px] right-[calc(25%-18px)] top-[18px] h-px bg-stone-200 z-0"></div>
       {site.journey.stops.map(stop => (
-        <div class="relative flex flex-col items-center text-center px-4">
-          <div class={`relative z-10 w-9 h-9 rounded-full flex items-center justify-center text-base mb-4 border-2 ${stop.current ? 'bg-blue-900 border-blue-900 ring-4 ring-blue-100' : 'bg-white border-stone-200'}`}>
-            {stop.flag}
+        <div class="relative flex flex-col items-start pr-6">
+          <div class={`relative z-10 w-9 h-9 rounded-full flex items-center justify-center text-base mb-4 border-2 ${stop.current ? 'bg-brand border-brand ring-4 ring-brand-ring' : 'bg-white border-stone-200'}`}>
+            <Flag code={stop.flag} class="w-4 h-3" />
           </div>
-          <div class="flex items-center justify-center gap-1.5 flex-wrap mb-0.5">
+          <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
             <p class="font-display font-bold text-stone-900 text-sm">{stop.city}</p>
-            {stop.home && <span class="font-body text-xs bg-stone-100 text-stone-500 px-2 py-0.5 rounded-full">home</span>}
-            {stop.current && <span class="font-body text-xs bg-lime-100 text-lime-700 px-2 py-0.5 rounded-full">now</span>}
+            {stop.home && <Tag class="!py-0.5 !px-2">home</Tag>}
+            {stop.current && <Tag variant="zest" class="!py-0.5 !px-2">now</Tag>}
           </div>
-          <p class="font-body text-xs text-stone-400 mb-3">{stop.country}</p>
-          <p class="font-body text-xs text-stone-500 leading-relaxed">{stop.note}</p>
+          <p class="font-body text-xs text-stone-500 mb-3">{stop.country}</p>
+          <p class="font-body text-sm text-stone-600 leading-relaxed">{stop.note}</p>
         </div>
       ))}
     </div>
@@ -101,22 +88,21 @@ import { site } from '../data/content';
       <div class="space-y-8">
         {site.journey.stops.map(stop => (
           <div class="relative flex gap-4">
-            <div class={`absolute -left-8 top-0.5 w-9 h-9 rounded-full flex items-center justify-center text-base shrink-0 border-2 ${stop.current ? 'bg-blue-900 border-blue-900 ring-4 ring-blue-100' : 'bg-white border-stone-200'}`}>
-              {stop.flag}
+            <div class={`absolute -left-8 top-0.5 w-9 h-9 rounded-full flex items-center justify-center text-base shrink-0 border-2 ${stop.current ? 'bg-brand border-brand ring-4 ring-brand-ring' : 'bg-white border-stone-200'}`}>
+              <Flag code={stop.flag} class="w-4 h-3" />
             </div>
             <div class="pl-4">
               <div class="flex items-center gap-1.5 mb-0.5">
                 <p class="font-display font-bold text-stone-900 text-sm">{stop.city}</p>
-                {stop.home && <span class="font-body text-xs bg-stone-100 text-stone-500 px-2 py-0.5 rounded-full">home</span>}
-                {stop.current && <span class="font-body text-xs bg-lime-100 text-lime-700 px-2 py-0.5 rounded-full">now</span>}
+                {stop.home && <Tag class="!py-0.5 !px-2">home</Tag>}
+                {stop.current && <Tag variant="zest" class="!py-0.5 !px-2">now</Tag>}
               </div>
-              <p class="font-body text-xs text-stone-400 mb-1">{stop.country}</p>
-              <p class="font-body text-xs text-stone-500 leading-relaxed">{stop.note}</p>
+              <p class="font-body text-xs text-stone-500 mb-1">{stop.country}</p>
+              <p class="font-body text-sm text-stone-600 leading-relaxed">{stop.note}</p>
             </div>
           </div>
         ))}
       </div>
     </div>
   </div>
-
-</section>
+</Section>

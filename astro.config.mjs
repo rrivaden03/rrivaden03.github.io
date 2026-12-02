@@ -10,18 +10,7 @@ export default defineConfig({
     css: {
       postcss: {
         plugins: [
-          tailwindcss({
-            content: ['./src/**/*.{astro,html,js,ts}'],
-            theme: {
-              extend: {
-                fontFamily: {
-                  display: ['Space Grotesk', 'sans-serif'],
-                  body: ['Inter', 'sans-serif'],
-                },
-              },
-            },
-            plugins: [],
-          }),
+          tailwindcss('./tailwind.config.mjs'),
           autoprefixer(),
         ],
       },
