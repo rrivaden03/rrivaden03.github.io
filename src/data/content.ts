@@ -55,38 +55,49 @@ export const site = {
     ],
   },
 
-  experienceIntro: `${careerYears} years, two countries, same company. The problems kept changing — new chips, new protocols, new products — and the mission made it easy to stay. Building things that help pet parents feel safe and connected to their animals is the kind of work I would've called a dream job before I knew what a real job looked like. Turns out it was the first one I landed.`,
+  experienceIntro: `${careerYears} years, two countries, same company. The problems kept changing (new chips, new protocols, new products) and the mission made it easy to stay: building things that help pet parents feel safe and connected to their animals.`,
 
+  // `start`/`end` are "Mon YYYY"; end: 'now' marks the current role.
+  // `bullets` are always shown (lead with ownership); `more` opens under the card's "More from this role".
   experience: [
     {
-      company: 'PetSafe Brands — Europe',
+      company: 'PetSafe Brands · Europe',
       legalName: 'Radio Systems PetSafe Europe Ltd',
       role: 'Firmware & IoT Software Engineer',
       location: 'Dundalk, Ireland',
-      period: '2020 — Present',
-      current: true,
+      start: 'Sep 2020',
+      end: 'now',
       bullets: [
-        'Develop firmware for IoT pet products — smart feeders, automatic litterboxes, GPS trackers, and containment systems',
-        'Architect a shared embedded platform covering device provisioning, cloud communication, and OTA firmware updates',
-        'Work across Wi-Fi and BLE modules from five silicon vendors, in C and FreeRTOS on AWS IoT',
-        'Own components from first commit to launch — and everything that comes after',
-        'Work directly with customer service and QA when products ship — and when they don\'t behave',
+        'Architect a shared embedded platform for device provisioning, cloud communication, and over-the-air updates',
+        'Own components from first commit to launch, and everything that comes after',
+        'Build firmware for smart feeders, automatic litterboxes, GPS trackers, and containment systems',
+      ],
+      more: [
+        'Work across Wi-Fi and BLE modules from five silicon vendors on the same platform',
+        "Stay with products after they ship, alongside customer service and QA when devices don't behave",
       ],
     },
     {
-      company: 'PetSafe Brands — USA',
+      company: 'PetSafe Brands · USA',
       legalName: 'formerly Radio Systems Corporation',
       role: 'Firmware & IoT Software Engineer',
       location: 'Knoxville, TN, USA',
-      period: '2017 — 2020',
-      current: false,
+      start: 'Oct 2017',
+      end: 'Sep 2020',
       bullets: [
-        'Built firmware for IoT pet products in C + FreeRTOS across Wi-Fi and BLE microcontrollers',
-        'Worked across modules from three silicon vendors — the embedded foundations that carried into the European role',
-        'Supported product launches and kept things running as part of the embedded team',
+        "Joined as the company launched its very first connected product, then helped take the Wi-Fi feeder into its second generation",
+        'Helped start a shared firmware platform on FreeRTOS',
+        'Shipped firmware for a connected litterbox and a smart door',
+      ],
+      more: [
+        'Worked across Wi-Fi and BLE modules from three silicon vendors, the groundwork for the European role',
+        'Promoted to Firmware Engineer II before the move to Ireland',
       ],
     },
   ],
+
+  // Shown under the jobs, next to the LinkedIn link.
+  education: 'Computer Engineering · Iowa State University',
 
   hobbies: [
     { name: 'Tennis', blurb: 'Doubles champion. Serves still pending.', badge: 'Doubles Champs', image: tennisImg, alt: 'Romina and her Leinster League tennis team holding championship shields at Carlow LTC', objectPos: '60% 50%', scale: 1.2 },
@@ -156,14 +167,14 @@ export const site = {
   projects: [
     {
       name: 'Dundalk TBS Ladder',
-      description: "Started as an experiment in spec-driven development: write the spec first, let tools like Spec Kit and Impeccable hold me to it, and see what survives contact with real requirements. It survived, and turned into a ladder for the Tennis, Badminton & Squash club. Members challenge each other, enter scores, and the rankings sort themselves out. It's live and getting its final checks; members get it around the new year.",
+      description: "Started as an experiment in spec-driven development: write the spec first, let tools like Spec Kit and Impeccable hold me to it, and see what survives contact with real requirements. It survived, and became a ladder for the Tennis, Badminton & Squash club where members challenge each other and the rankings sort themselves out.",
       stack: ['Next.js', 'TypeScript', 'Prisma', 'PostgreSQL', 'Playwright', 'Spec Kit'],
-      status: 'Soft launch', // switch to 'Live' once it's open to members
+      status: 'Soft launch', // switch to 'Live' once it's open to members (the live dot only shows for 'Live')
       live: true,
     },
     {
       name: 'Dundalk Tennis Club',
-      description: 'A full-stack site for the club I play for — events, news, memberships, and a headless CMS. Built alongside a fellow club player who happens to be an experienced web developer and has been patient enough to introduce me to every tool on that stack. What started as "how hard can it be" turned into a Next.js monorepo.',
+      description: 'A full-stack site for the club I play for: events, news, memberships, and a headless CMS. Built alongside a fellow player who is an experienced web developer, and what started as "how hard can it be" turned into a Next.js monorepo.',
       stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Sanity CMS'],
       url: 'https://dundalkltc.com',
       status: 'Live',
@@ -171,7 +182,7 @@ export const site = {
     },
     {
       name: 'This site',
-      description: "Rebuilt from an old Jekyll site with a PDF résumé into an Astro site where the engineer and the person get equal space. The résumé became an interactive timeline, my travel photos got a proper gallery, and it all runs on a small set of shared components, built to work with a keyboard and with reduced motion. Behind the scenes it rebuilds weekly, pulls my latest film from Letterboxd, and opens a GitHub issue when my tennis or reading numbers go stale. Mostly an elaborate way of reminding myself to update things.",
+      description: "Rebuilt from an old Jekyll site and a PDF résumé into an Astro site where the engineer and the person get equal space: the résumé became an interactive timeline and my photos got a proper gallery. It rebuilds weekly, pulls my latest film from Letterboxd, and opens a GitHub issue when my tennis or reading numbers go stale. Mostly an elaborate way of reminding myself to update things.",
       stack: ['Astro', 'TypeScript', 'Tailwind CSS', 'GitHub Actions', 'Vercel'],
       url: 'https://github.com/rrivaden03/rrivaden03.github.io',
       linkLabel: 'View source',
