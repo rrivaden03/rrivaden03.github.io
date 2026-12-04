@@ -1,4 +1,3 @@
-import cliffsImg from '../assets/cliffs.jpg';
 import tennisImg from '../assets/tennis-team.jpg';
 // Tennis, reading and the backup film live in now.ts: that's the file to edit for routine updates.
 import { now as live } from './now';
@@ -102,7 +101,8 @@ export const site = {
   hobbies: [
     // The photo opens the page in the Hero; Hobbies shows the season record. The titles live in now.ts (achievements), not here.
     { name: 'Tennis', blurb: 'Serves still pending.', image: tennisImg, alt: 'Romina and her Leinster League tennis team holding championship shields at Carlow LTC', objectPos: '60% 50%' },
-    { name: 'Photography', blurb: 'Phone in hand. The crow didn\'t even flinch.', image: cliffsImg, alt: 'A crow perched at the Cliffs of Moher, Ireland', objectPos: 'center' },
+    // `lead` is the big photo in the home-page Photography block; it must be one of the gallery photos below.
+    { name: 'Photography', blurb: 'Phone in hand. The crow didn\'t even flinch.', lead: '/gallery/cliffs-crow.jpg' },
     { name: 'Reading', blurb: 'Dark, tense, mysterious, and somehow also hopeful.', progress: { current: live.reading.booksRead, goal: live.reading.goal, updated: live.reading.updated }, genres: ['Thriller', 'Sci-Fi', 'Romance', 'Historical Fiction', 'Non-Fiction'] },
     { name: '& Also', also: [
       'On repeat lately: Billy Talent, Rawayana, Bad Bunny, Gorillaz. The algorithm has trust issues.',
@@ -134,7 +134,7 @@ export const site = {
   ],
 
   // Shown in this order on /gallery, grouped by `country` (de, ie, at).
-  // `lead` is the big photo at the top, `wide` gives a panorama its own row, `teaser` marks the three on the home page.
+  // `lead` is the big photo at the top, `wide` gives a panorama its own row, `teaser` marks the four small photos on the home page (the big one is `lead` on Photography in hobbies above).
   // `note` (optional): one line in your own words, shown under the caption when the photo is open, e.g.
   //   note: 'One short line about the moment.'
   gallery: [
@@ -152,6 +152,7 @@ export const site = {
     { country: 'de', src: '/gallery/berlin-staatsoper-dog.jpg',     alt: 'A completely unbothered dog lounging on the red carpet outside the Staatsoper für alle at Bebelplatz during the Fête de la Musique in Berlin', caption: 'Staatsoper für alle, Berlin', portrait: false, width: 1800, height: 1350, wide: true },
     // Ireland, always
     { country: 'ie', src: '/gallery/cliffs-bird-friend.jpg',        alt: 'A friend at the Cliffs of Moher, leaning on the stone wall as a seagull soars overhead in the winter light', caption: 'Cliffs of Moher, Ireland', portrait: false, width: 1800, height: 1350 },
+    { country: 'ie', src: '/gallery/cliffs-crow.jpg',               alt: 'A crow perched at the Cliffs of Moher, Ireland, the cliffs and the sea behind it', caption: 'Cliffs of Moher, Ireland', note: 'Phone in hand. The crow didn\'t even flinch.', portrait: false, width: 1200, height: 900 },
     { country: 'ie', src: '/gallery/blarney-portal.jpg',            alt: 'Blarney Castle framed through a circular stone opening', caption: 'Blarney Castle, Ireland', portrait: false, width: 1800, height: 1350, teaser: true },
     { country: 'ie', src: '/gallery/howth-marina.jpg',              alt: 'Panoramic view of Howth Marina on a calm day, pier and lighthouse stretching into Dublin Bay', caption: 'Howth, Ireland', portrait: false, width: 1800, height: 739, wide: true },
     { country: 'ie', src: '/gallery/galway-beach-break.jpg',        alt: 'The Jungle Beach Break kiosk closed for the evening on the Salthill promenade, Galway Bay stretching out behind it at dusk', caption: 'Salthill, Galway', portrait: false, width: 1800, height: 1350 },
@@ -160,7 +161,7 @@ export const site = {
     // Austria, whenever possible
     { country: 'at', src: '/gallery/vienna-rathaus-night.jpg',      alt: 'Vienna City Hall (Rathaus) illuminated at night, Gothic spires soaring against a dark sky with a Christmas tree at its base', caption: 'Wiener Rathaus, Vienna', portrait: true,  width: 1350, height: 1800 },
     { country: 'at', src: '/gallery/salzburg-fortress.jpg',         alt: 'Austrian flag flying over Salzburg at blue hour from Hohensalzburg Fortress, city lights and the Salzach river below', caption: 'Hohensalzburg Fortress, Salzburg', portrait: true,  width: 1350, height: 1800 },
-    { country: 'at', src: '/gallery/schonbrunn-willkommen.jpg',     alt: '"Willkommen" illuminated star sign at Schönbrunn Palace Christmas market at night, Vienna', caption: 'Weihnachtsmarkt Schloss Schönbrunn, Vienna', portrait: false, width: 1800, height: 1350 },
+    { country: 'at', src: '/gallery/schonbrunn-willkommen.jpg',     alt: '"Willkommen" illuminated star sign at Schönbrunn Palace Christmas market at night, Vienna', caption: 'Weihnachtsmarkt Schloss Schönbrunn, Vienna', portrait: false, width: 1800, height: 1350, teaser: true },
   ],
 
   // `url` and `linkLabel` are optional: a project without a url shows no link.

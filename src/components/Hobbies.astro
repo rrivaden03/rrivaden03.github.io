@@ -16,7 +16,10 @@ const tennis = site.hobbies.find(h => h.name === 'Tennis')!;
 const photography = site.hobbies.find(h => h.name === 'Photography')!;
 const reading = site.hobbies.find(h => h.name === 'Reading')!;
 const also = site.hobbies.find(h => h.name === '& Also')!;
-const teaser = site.gallery.filter(p => p.teaser);
+// Photography: the lead photo first, then the teasers; all of them are gallery photos, so each opens its own slide
+const slugOf = (src: string) => src.split('/').pop()!.replace(/\.[^.]+$/, '');
+const leadPhoto = site.gallery.find(p => p.src === photography.lead);
+const photos = [...(leadPhoto ? [leadPhoto] : []), ...site.gallery.filter(p => p.teaser && p !== leadPhoto)];
 // Hand-edited numbers: no matches yet shows a dash, not NaN
 const played = site.tennisCard.wins + site.tennisCard.losses;
 const winRate = played > 0 ? `${Math.round(site.tennisCard.wins / played * 100)}%` : '—';
@@ -112,99 +115,101 @@ const watching = feed
       </Card>
     </div>
 
-    <!-- Photography: one row of tiles, the crow first -->
+    <!-- Photography: her photos at full brightness, captions underneath rather than over them.
+         The lead is large; the four teasers sit beside it. Every tile opens its own photo in the gallery. -->
     <div class="reveal">
-      <SubLabel tone="dark" class="mb-6">Photography</SubLabel>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <a href="/gallery" class="group relative rounded-xl overflow-hidden aspect-[4/3] block">
-          <Image
-            src={photography.image!}
-            alt={photography.alt ?? photography.name}
-            widths={[320, 560, 800]}
-            sizes="(min-width: 1152px) 280px, (min-width: 768px) 24vw, 48vw"
-            loading="lazy"
-            decoding="async"
-            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
-          />
-          <div class="absolute inset-0 bg-gradient-to-t from-night/85 via-transparent to-transparent"></div>
-          <p class="absolute bottom-0 left-0 right-0 p-3 font-body text-xs text-white leading-relaxed">{photography.blurb}</p>
-        </a>
-        {teaser.map(photo => (
-          <a href={`/gallery#${photo.src.split('/').pop()!.replace(/\.[^.]+$/, '')}`} class="group relative rounded-xl overflow-hidden aspect-[4/3] block">
-            <Image
-              src={galleryImage(photo.src)}
-              alt={photo.alt}
-              widths={[320, 560, 800]}
-              sizes="(min-width: 1152px) 280px, (min-width: 768px) 24vw, 48vw"
-              loading="lazy"
-              decoding="async"
-              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
-            />
-            <div class="absolute inset-0 bg-gradient-to-t from-night/85 via-transparent to-transparent"></div>
-            <p class="absolute bottom-0 left-0 right-0 p-3 font-body text-xs text-white leading-relaxed">{photo.caption}</p>
-          </a>
+      <SubLabel tone="dark" class="mb-2">Photography</SubLabel>
+      <p class="font-body text-sm text-night-soft mb-6">{photography.blurb}</p>
+      <ul role="list" class="grid grid-cols-2 md:grid-cols-4 gap-x-3 gap-y-4">
+        {photos.map((photo, i) => (
+          <li class:list={[i === 0 && 'col-span-2 md:row-span-2']}>
+            <a href={`/gallery#${slugOf(photo.src)}`} class="group flex flex-col h-full rounded-xl">
+              <span class:list={['block rounded-xl overflow-hidden bg-night-raised aspect-[4/3]', i === 0 && 'md:aspect-auto md:flex-1 md:relative']}>
+                <Image
+                  src={galleryImage(photo.src)}
+                  alt={photo.alt}
+                  widths={i === 0 ? [400, 700, 1000, 1200] : [320, 560]}
+                  sizes={i === 0
+                    ? '(min-width: 1152px) 570px, (min-width: 768px) 50vw, calc(100vw - 3rem)'
+                    : '(min-width: 1152px) 280px, (min-width: 768px) 24vw, calc(50vw - 1.875rem)'}
+                  loading="lazy"
+                  decoding="async"
+                  class:list={['w-full h-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]', i === 0 && 'md:absolute md:inset-0']}
+                />
+              </span>
+              <!-- The alt text names the link; the caption is the visible label -->
+              <span aria-hidden="true" class="block mt-2 font-body text-xs text-night-muted leading-snug group-hover:text-zest transition-colors">
+                {photo.caption}<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block ml-1.5 -mt-0.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </span>
+            </a>
+          </li>
         ))}
-      </div>
+      </ul>
       <TextLink href="/gallery" tone="dark" class="mt-3">View all {site.gallery.length} photos</TextLink>
     </div>
 
-    <!-- Reading, watching & the rest -->
+    <!-- Reading, watching & the rest. Reading is a full-width card split like the tennis card (the book on
+         the left, the year's progress on the right); Watching and & Also sit side by side under it.
+         No card has to stretch to match a taller neighbour, so none has a hole in it. -->
     <div class="reveal">
       <SubLabel tone="dark" class="mb-6">Reading, Watching &amp; More</SubLabel>
-      <div class="grid md:grid-cols-2 gap-4">
+      <div class="space-y-4">
 
-        <Card tone="dark" class="flex flex-col">
-          <CardTitle as="h4" tone="dark" class="mb-2">Reading</CardTitle>
-          <p class="font-body text-sm text-night-soft leading-relaxed mb-6">{reading.blurb}</p>
+        <Card tone="dark" class="grid lg:grid-cols-2 gap-6 lg:gap-0">
+          <div class="lg:pr-8">
+            <CardTitle as="h4" tone="dark" class="mb-2">Reading</CardTitle>
+            <p class="font-body text-sm text-night-soft leading-relaxed mb-6">{reading.blurb}</p>
 
-          <SubLabel as="p" tone="dark" class="mb-2">Currently</SubLabel>
-          <p class="font-display font-bold text-white text-base leading-snug">{site.now.reading.title}</p>
-          <p class="font-body text-night-muted text-sm">{site.now.reading.author} · {site.now.reading.genre}</p>
-          {site.now.reading.take && <p class="font-body text-night-soft text-sm mt-2 italic">{site.now.reading.take}</p>}
-
-          <div class="mt-6">
-            <div class="flex justify-between items-baseline mb-1.5 tabular-nums">
-              <span class="font-body text-xs font-semibold text-white">{booksRead} of {bookGoal} books in {readingYear}</span>
-              <span class="font-body text-xs font-semibold text-zest">{readPct}%</span>
-            </div>
-            <div class="h-1.5 bg-night-line rounded-full overflow-hidden">
-              <div class="h-full bg-zest rounded-full" style={`width: ${readBar}%`}></div>
-            </div>
-            <p class="mt-1.5 font-body text-xs text-night-muted">Updated <time datetime={reading.progress!.updated}>{fmtDate(reading.progress!.updated)}</time></p>
+            <SubLabel as="p" tone="dark" class="mb-2">Currently</SubLabel>
+            <p class="font-display font-bold text-white text-base leading-snug">{site.now.reading.title}</p>
+            <p class="font-body text-night-muted text-sm">{site.now.reading.author} · {site.now.reading.genre}</p>
+            {site.now.reading.take && <p class="font-body text-night-soft text-sm mt-2 italic">{site.now.reading.take}</p>}
           </div>
 
-          <div class="flex flex-wrap gap-2 mt-5">
-            {genres.map((g: string) => <Tag tone="dark">{g}</Tag>)}
-          </div>
+          <div class="flex flex-col border-t border-night-line pt-6 lg:border-t-0 lg:pt-0 lg:border-l lg:pl-8">
+            <div>
+              <div class="flex justify-between items-baseline mb-1.5 tabular-nums">
+                <span class="font-body text-xs font-semibold text-white">{booksRead} of {bookGoal} books in {readingYear}</span>
+                <span class="font-body text-xs font-semibold text-zest">{readPct}%</span>
+              </div>
+              <div class="h-1.5 bg-night-line rounded-full overflow-hidden">
+                <div class="h-full bg-zest rounded-full" style={`width: ${readBar}%`}></div>
+              </div>
+              <p class="mt-1.5 font-body text-xs text-night-muted">Updated <time datetime={reading.progress!.updated}>{fmtDate(reading.progress!.updated)}</time></p>
+            </div>
 
-          <TextLink href={site.social.goodreads} tone="dark" external class="mt-auto pt-4 self-start">Goodreads profile</TextLink>
+            <div class="flex flex-wrap gap-2 mt-5">
+              {genres.map((g: string) => <Tag tone="dark">{g}</Tag>)}
+            </div>
+
+            <TextLink href={site.social.goodreads} tone="dark" external class="mt-auto pt-4 self-start">Goodreads profile</TextLink>
+          </div>
         </Card>
 
-        <!-- Right column: two shorter cards stacked so heights balance against Reading -->
-        <div class="flex flex-col gap-4">
-        <Card tone="dark" class="flex flex-col">
-          <CardTitle as="h4" tone="dark" class="mb-4">Watching</CardTitle>
-          <SubLabel as="p" tone="dark" class="mb-2">Last Watched</SubLabel>
-          <p class="font-display font-bold text-white text-base leading-snug">{watching.title}</p>
-          <p class="font-body text-night-muted text-sm">
-            {watching.meta}
-            {watching.rating !== null && (
-              <> · <span class="text-zest" role="img" aria-label={`Rated ${watching.rating} out of 5`}>{stars(watching.rating)}</span></>
+        <div class="grid md:grid-cols-2 gap-4">
+          <Card tone="dark" class="flex flex-col">
+            <CardTitle as="h4" tone="dark" class="mb-4">Watching</CardTitle>
+            <SubLabel as="p" tone="dark" class="mb-2">Last Watched</SubLabel>
+            <p class="font-display font-bold text-white text-base leading-snug">{watching.title}</p>
+            <p class="font-body text-night-muted text-sm">
+              {watching.meta}
+              {watching.rating !== null && (
+                <> · <span class="text-zest" role="img" aria-label={`Rated ${watching.rating} out of 5`}>{stars(watching.rating)}</span></>
+              )}
+            </p>
+            {watching.watched && (
+              <p class="font-body text-xs text-night-muted mt-1">Watched <time datetime={watching.watched}>{fmtDate(watching.watched, false)}</time></p>
             )}
-          </p>
-          {watching.watched && (
-            <p class="font-body text-xs text-night-muted mt-1">Watched <time datetime={watching.watched}>{fmtDate(watching.watched, false)}</time></p>
-          )}
-          {watching.take && <p class="font-body text-night-soft text-sm mt-2 italic">{watching.take}</p>}
-          <TextLink href={site.social.letterboxd} tone="dark" external class="pt-4 self-start">Letterboxd profile</TextLink>
-        </Card>
+            {watching.take && <p class="font-body text-night-soft text-sm mt-2 italic">{watching.take}</p>}
+            <TextLink href={site.social.letterboxd} tone="dark" external class="mt-auto pt-4 self-start">Letterboxd profile</TextLink>
+          </Card>
 
-        <Card tone="dark" class="flex-1">
-          <CardTitle as="h4" tone="dark" class="mb-4">{also.name}</CardTitle>
-          <ul class="space-y-2.5 font-body text-sm text-night-soft">
-            {also.also!.map((line: string) => <ListItem tone="dark">{line}</ListItem>)}
-          </ul>
-        </Card>
+          <Card tone="dark">
+            <CardTitle as="h4" tone="dark" class="mb-4">{also.name}</CardTitle>
+            <ul class="space-y-2.5 font-body text-sm text-night-soft">
+              {also.also!.map((line: string) => <ListItem tone="dark">{line}</ListItem>)}
+            </ul>
+          </Card>
         </div>
 
       </div>
