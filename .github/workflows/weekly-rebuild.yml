@@ -1,15 +1,17 @@
-# Rebuilds the site on Vercel once a week so build-time data stays fresh:
-# the latest Letterboxd film and the years-at-PetSafe count.
+# Weekly upkeep, Mondays 06:00 UTC:
+#   rebuild    - redeploys on Vercel so build-time data stays fresh
+#                (latest Letterboxd film, years-at-PetSafe count)
+#   freshness  - opens a GitHub issue (GitHub emails you) when the hand-updated
+#                numbers in src/data/now.ts are over 45 days old or from last year,
+#                and closes it again once they're fresh
 #
-# One-time setup:
-#   1. Vercel > Project > Settings > Git > Deploy Hooks: create a hook for the `master` branch.
-#   2. GitHub > repo > Settings > Secrets and variables > Actions: add it as VERCEL_DEPLOY_HOOK.
-name: Weekly rebuild
+# Rebuild setup (done): Vercel deploy hook saved as the VERCEL_DEPLOY_HOOK repo secret.
+name: Weekly upkeep
 
 on:
   schedule:
-    - cron: '0 6 * * 1' # Mondays 06:00 UTC
-  workflow_dispatch: {}   # "Run workflow" button for a manual refresh
+    - cron: '0 6 * * 1'
+  workflow_dispatch: {}   # "Run workflow" button for a manual run
 
 jobs:
   rebuild:
@@ -24,3 +26,34 @@ jobs:
             exit 0
           fi
           curl -fsS -X POST "$HOOK"
+
+  freshness:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      LABEL: site-upkeep
+      FRESHNESS_REPORT: ${{ runner.temp }}/freshness.md
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check dates in now.ts
+        run: node scripts/check-freshness.mjs
+      - name: Open or close the reminder issue
+        run: |
+          open=$(gh issue list --label "$LABEL" --state open --json number --jq '.[0].number // empty')
+          if [ -f "$FRESHNESS_REPORT" ]; then
+            if [ -n "$open" ]; then
+              gh issue edit "$open" --body-file "$FRESHNESS_REPORT"
+            else
+              gh label create "$LABEL" --color FBCA04 --description "Reminders to refresh site numbers" --force
+              gh issue create --title "Time to update the site's numbers" --label "$LABEL" --body-file "$FRESHNESS_REPORT"
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "Everything in now.ts is fresh again. Closing."
+          fi

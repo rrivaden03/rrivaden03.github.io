@@ -26,6 +26,10 @@ const { current: booksRead, goal: bookGoal } = reading.progress!;
 const readPct = bookGoal > 0 ? Math.round(booksRead / bookGoal * 100) : 0;
 // The bar stops at full; the label can still say 112%
 const readBar = Math.min(readPct, 100);
+// The year shown comes from each card's `updated` date, so last year's numbers never pass as this year's
+const yearOf = (iso: string) => iso.slice(0, 4);
+const tennisYear = yearOf(site.tennisCard.updated);
+const readingYear = yearOf(reading.progress!.updated);
 
 // "as of" stamps for hand-edited numbers, so stale data reads as dated rather than wrong
 const fmtDate = (iso: string, withYear = true) =>
@@ -42,7 +46,7 @@ const watching = feed
       watched: feed.watched,
       take: feed.title.toLowerCase() === manual.title.toLowerCase() ? manual.take : '',
     }
-  : { title: manual.title, meta: `${manual.type} · ${manual.genre}`, rating: null, watched: '', take: manual.take };
+  : { title: manual.title, meta: ['Film', manual.year].filter(Boolean).join(' · '), rating: null, watched: '', take: manual.take };
 ---
 <Section id="hobbies" tone="dark">
   <SectionHeading
@@ -80,7 +84,7 @@ const watching = feed
         <Card tone="dark" class="lg:col-span-3 flex flex-col">
           <div class="flex items-center justify-between mb-8">
             <SubLabel as="p" tone="dark">{site.tennisCard.club}</SubLabel>
-            <Tag variant="zest" tone="dark">{site.tennisCard.year}</Tag>
+            <Tag variant="zest" tone="dark">{tennisYear} season</Tag>
           </div>
 
           <div class="flex justify-around text-center mb-8 tabular-nums">
@@ -173,15 +177,13 @@ const watching = feed
 
           <div class="mt-6">
             <div class="flex justify-between items-baseline mb-1.5 tabular-nums">
-              <span class="font-body text-xs font-semibold text-white">{booksRead} of {bookGoal} books this year</span>
+              <span class="font-body text-xs font-semibold text-white">{booksRead} of {bookGoal} books in {readingYear}</span>
               <span class="font-body text-xs font-semibold text-zest">{readPct}%</span>
             </div>
             <div class="h-1.5 bg-night-line rounded-full overflow-hidden">
               <div class="h-full bg-zest rounded-full" style={`width: ${readBar}%`}></div>
             </div>
-            {reading.progress!.updated && (
-              <p class="mt-1.5 font-body text-xs text-night-muted">Updated <time datetime={reading.progress!.updated}>{fmtDate(reading.progress!.updated)}</time></p>
-            )}
+            <p class="mt-1.5 font-body text-xs text-night-muted">Updated <time datetime={reading.progress!.updated}>{fmtDate(reading.progress!.updated)}</time></p>
           </div>
 
           <div class="flex flex-wrap gap-2 mt-5">

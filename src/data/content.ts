@@ -1,5 +1,7 @@
 import cliffsImg from '../assets/cliffs.jpg';
 import tennisImg from '../assets/tennis-team.jpg';
+// Tennis, reading and the backup film live in now.ts: that's the file to edit for routine updates.
+import { now as live } from './now';
 
 // Years at PetSafe, worked out at build time so the copy never goes stale.
 // Started in Knoxville in October 2017, so it ticks over each October.
@@ -99,9 +101,9 @@ export const site = {
   hobbies: [
     { name: 'Tennis', blurb: 'Doubles champion. Serves still pending.', badge: 'Doubles Champs', image: tennisImg, alt: 'Romina and her Leinster League tennis team holding championship shields at Carlow LTC', objectPos: '60% 50%', scale: 1.2 },
     { name: 'Photography', blurb: 'Phone in hand. The crow didn\'t even flinch.', image: cliffsImg, alt: 'A crow perched at the Cliffs of Moher, Ireland', objectPos: 'center' },
-    { name: 'Reading', blurb: 'Dark, tense, mysterious, and somehow also hopeful.', progress: { current: 35, goal: 40, updated: '2026-12-04' }, genres: ['Thriller', 'Sci-Fi', 'Romance', 'Historical Fiction', 'Non-Fiction'] },
+    { name: 'Reading', blurb: 'Dark, tense, mysterious, and somehow also hopeful.', progress: { current: live.reading.booksRead, goal: live.reading.goal, updated: live.reading.updated }, genres: ['Thriller', 'Sci-Fi', 'Romance', 'Historical Fiction', 'Non-Fiction'] },
     { name: '& Also', also: [
-      'On repeat today: Billy Talent, Rawayana, Bad Bunny, Gorillaz. The algorithm has trust issues.',
+      'On repeat lately: Billy Talent, Rawayana, Bad Bunny, Gorillaz. The algorithm has trust issues.',
       'The sketchbook is full of promising first pages.',
       'Sushi. Non-negotiable.',
       'Games: online with friends, solo for the story. The backlog is not improving.',
@@ -160,24 +162,7 @@ export const site = {
     },
   ],
 
-  tennisCard: {
-    club: 'Dundalk LTC',
-    year: '2026',
-    wins: 30,
-    losses: 16,
-    updated: '2026-12-04', // shown as "Updated 4 Dec 2026"; bump it whenever the numbers change
-    status: 'Training block · no tournaments right now',
-    achievements: [
-      'Leinster Spring League Doubles Champions · May 2026',
-      "Newry Open 2026 Women's Doubles Cup Winner",
-    ],
-  },
-
-  now: {
-    // `take` is optional: leave it empty and the line is hidden.
-    reading: { title: 'Sometimes I Scare Myself', author: 'Jeneva Rose', genre: 'Horror', take: '' },
-    // Fallback only: the card shows the latest film from Letterboxd at build time.
-    // This `take` is shown only while this title is also the latest film there.
-    watching: { title: 'Spider-Man: Brand New Day', type: 'Film', genre: 'Superhero Action', take: 'Peter Parker in pain and suffering is what I have been asking for years.' },
-  },
+  // Edit these in now.ts
+  tennisCard: live.tennis,
+  now: { reading: live.reading.current, watching: live.watchingFallback },
 };

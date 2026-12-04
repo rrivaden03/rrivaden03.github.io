@@ -1,0 +1,17 @@
+# One grouped pull request a week instead of one per package.
+# Patch and minor updates merge themselves once the site builds
+# (.github/workflows/dependabot-automerge.yml); major updates wait for you.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
