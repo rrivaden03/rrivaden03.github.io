@@ -21,13 +21,12 @@ import Flag from './ui/Flag.astro';
         {site.about.map(p => <p>{p}</p>)}
       </div>
 
-      <div class="reveal mt-8 flex flex-wrap gap-2">
-        <Tag size="md" variant="brand">IoT & Firmware</Tag>
-        <Tag size="md" variant="brand">AWS Cloud</Tag>
-        <Tag size="md">Native Spanish</Tag>
-        <Tag size="md"><Flag code="us" /> Native-level English</Tag>
-        <Tag size="md"><Flag code="de" /> Learning German</Tag>
-      </div>
+      <!-- Languages only: the engineering stack lives in On the Clock -->
+      <ul role="list" aria-label="Languages" class="reveal mt-8 flex flex-wrap gap-2">
+        <li><Tag size="md">Native Spanish</Tag></li>
+        <li><Tag size="md"><Flag code="us" /> Native-level English</Tag></li>
+        <li><Tag size="md"><Flag code="de" /> Learning German</Tag></li>
+      </ul>
     </div>
 
     <!-- Photo -->

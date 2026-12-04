@@ -41,16 +41,10 @@ import TextLink from './ui/TextLink.astro';
               <p class="font-body text-brand text-sm font-semibold mb-1">{job.role}</p>
               <p class="font-body text-stone-500 text-xs mb-4">{job.legalName} · {job.location}</p>
 
-              <ul class="space-y-1.5 mb-5 font-body text-sm text-stone-600">
+              {/* No stack tags here: On the Clock (Skills) owns the stack, the bullets say what was done with it */}
+              <ul class="space-y-1.5 font-body text-sm text-stone-600">
                 {job.bullets.map(b => <ListItem>{b}</ListItem>)}
               </ul>
-
-              <div class="flex flex-wrap gap-2">
-                {/* Silicon vendors already appear in the bullets and in Skills; tags carry stack + protocols only */}
-                {[...job.tags.sw, ...job.tags.proto].map(tag => (
-                  <Tag variant="brand">{tag}</Tag>
-                ))}
-              </div>
             </Card>
           </li>
           );
@@ -76,9 +70,9 @@ import TextLink from './ui/TextLink.astro';
               )}
             </div>
             <p class="font-body text-stone-600 text-sm md:text-base leading-relaxed mb-5 max-w-prose">{project.description}</p>
-            <div class="flex flex-wrap gap-2">
-              {project.stack.map(tag => <Tag variant="brand">{tag}</Tag>)}
-            </div>
+            <ul role="list" aria-label="Stack" class="flex flex-wrap gap-2">
+              {project.stack.map(tag => <li><Tag variant="brand">{tag}</Tag></li>)}
+            </ul>
             {project.url && <TextLink href={project.url} external class="mt-3">{project.linkLabel ?? 'Visit site'}</TextLink>}
           </Card>
         ))}

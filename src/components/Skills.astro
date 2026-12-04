@@ -7,46 +7,55 @@ import Card from './ui/Card.astro';
 import Tag from './ui/Tag.astro';
 import ListItem from './ui/ListItem.astro';
 import CardTitle from './ui/CardTitle.astro';
+import TextLink from './ui/TextLink.astro';
+
+const { title, intro, technical, web, stack, soft } = site.skills;
 ---
-<!-- Night band #1 (engineer). Its twin is Hobbies (person): same stage, equal billing. -->
+<!-- Night band #1 (engineer). Its twin is Hobbies, "Off the Clock" (person): same stage, equal billing.
+     Layout: Technical and Human side by side from lg (below that they stack, Human before the stack),
+     then the stack as one full-width row. This section owns the stack; Experience and About don't repeat it. -->
 <Section id="skills" tone="dark">
-  <SectionHeading title="Skills" tone="dark" />
+  <SectionHeading title={title} intro={intro} tone="dark" />
 
-  <div class="grid md:grid-cols-2 gap-12 md:gap-20">
+  <div class="grid lg:grid-cols-[3fr_2fr] gap-12 lg:gap-20">
 
-    <!-- Technical -->
+    <!-- Technical: the core skill leads at full width -->
     <div class="reveal reveal-delay-1">
       <SubLabel tone="dark" class="mb-6">Technical</SubLabel>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {site.skills.technical.map(skill => (
-          <Card tone="dark" padding="sm" class="flex flex-col gap-3">
-            <CardTitle as="h4" tone="dark" size="sm">{skill.name}</CardTitle>
-            <p class="font-body text-sm text-night-soft leading-relaxed">{skill.blurb}</p>
+        {technical.map(skill => (
+          <Card tone="dark" padding="sm" class:list={['flex flex-col gap-3', skill.lead && 'sm:col-span-2']}>
+            <CardTitle as="h4" tone="dark" size={skill.lead ? 'md' : 'sm'}>{skill.name}</CardTitle>
+            <p class:list={['font-body text-night-soft leading-relaxed', skill.lead ? 'text-base' : 'text-sm']}>{skill.blurb}</p>
           </Card>
         ))}
       </div>
 
-      <div class="mt-12 pt-12 border-t border-night-line">
-        <SubLabel tone="dark" class="mb-6">Hardware & Tooling</SubLabel>
-        <div class="flex flex-wrap gap-2">
-          {site.skills.hardware.map(h => <Tag variant="brand" tone="dark">{h}</Tag>)}
-        </div>
-      </div>
+      <p class="mt-5 font-body text-sm text-night-soft leading-relaxed">
+        <span class="font-semibold text-white">{web.name}.</span> {web.blurb}
+      </p>
+      <TextLink href={web.link} tone="dark">{web.linkLabel}</TextLink>
     </div>
 
-    <!-- Soft skills -->
+    <!-- Human -->
     <div class="reveal reveal-delay-2">
       <SubLabel tone="dark" class="mb-6">Human</SubLabel>
-      <ul class="space-y-4 font-body text-sm text-night-soft leading-relaxed">
-        {site.skills.soft.map(s => <ListItem tone="dark">{s}</ListItem>)}
+      <ul class="space-y-5 font-body text-base text-night-soft leading-relaxed">
+        {soft.map(s => <ListItem tone="dark">{s}</ListItem>)}
       </ul>
-
-      <Card tone="dark" padding="sm" class="mt-12">
-        <blockquote class="font-body text-sm text-night-soft leading-relaxed italic">
-          "If it doesn't work, I will blame the hardware first. Then I will actually read the datasheet."
-        </blockquote>
-      </Card>
     </div>
 
+  </div>
+
+  <!-- The stack: one row per kind of thing, full width under both columns -->
+  <div class="reveal mt-14 pt-12 border-t border-night-line grid gap-8 sm:grid-cols-3 sm:gap-10">
+    {stack.map(group => (
+      <div>
+        <SubLabel tone="dark" class="mb-4">{group.label}</SubLabel>
+        <ul role="list" class="flex flex-wrap gap-2">
+          {group.items.map(item => <li><Tag variant="brand" tone="dark">{item}</Tag></li>)}
+        </ul>
+      </div>
+    ))}
   </div>
 </Section>

@@ -30,27 +30,27 @@ export const site = {
     "When I'm not debugging firmware at odd hours, I'm chasing a better tennis backhand, hunting for the perfect shot to photograph, or lost somewhere in a good book or film.",
   ],
 
+  // "On the Clock" is the engineering twin of Hobbies' "Off the Clock".
+  // Skills owns the stack: Experience and About don't repeat these names, so edit them here only.
   skills: {
+    title: 'On the Clock',
+    intro: "If it doesn't work, I blame the hardware first. Then I actually read the datasheet.",
     technical: [
-      { name: 'Embedded Firmware', blurb: `${careerYears} years of C, FreeRTOS, and hardware that lies about its own behavior.` },
-      { name: 'Cloud & IoT', blurb: 'Connecting devices to the cloud and keeping them there. Daily work, not a side skill.' },
-      { name: 'Scripting & Tooling', blurb: 'Whatever makes the job less annoying. Usually works on the second try.' },
-      { name: 'Web Development', blurb: 'Not the day job, but it shows up. This site is evidence.' },
+      { name: 'Embedded Firmware', lead: true, blurb: 'C and FreeRTOS on connected microcontrollers: device provisioning, Wi-Fi and BLE, and over-the-air updates. From the first commit to launch, and every update after.' },
+      { name: 'Cloud & IoT', blurb: "AWS IoT end to end: provisioning devices, keeping them talking over MQTT, and getting new firmware onto products already in people's homes. Daily work, not a side skill." },
+      { name: 'Scripting & CI', blurb: "Python and Bash for anything I'd otherwise do twice, CMake for builds, and GitHub Actions pipelines so every push builds itself. Usually works on the second try." },
     ],
-    hardware: [
-      'Espressif (ESP32)',
-      'Nordic Semiconductor',
-      'NXP (Marvell)',
-      'Infineon (Cypress)',
-      'Silicon Labs (SiLabs)',
-      'Wi-Fi + BLE',
-      'OTA Firmware Updates',
-      'MQTT',
-      'Amazon FreeRTOS',
+    // The smaller line under the cards; the link goes to Side Projects.
+    web: { name: 'Web development', blurb: 'Not the day job, but it shows up. This site is evidence.', link: '#projects', linkLabel: 'See the side projects' },
+    // One name per item, grouped so each row is one kind of thing.
+    stack: [
+      { label: 'Wi-Fi & BLE silicon', items: ['Espressif', 'Nordic Semiconductor', 'NXP', 'Infineon', 'Silicon Labs'] },
+      { label: 'Connectivity', items: ['Wi-Fi', 'BLE', 'MQTT'] },
+      { label: 'Platform', items: ['FreeRTOS', 'AWS IoT', 'OTA updates'] },
     ],
     soft: [
       'Patience: firmware-grade. Intermittent bugs are not allowed to win.',
-      'Good at finding the gap — whether it\'s in the code, the system, or the team.',
+      'Sees the whole picture: how every part talks to every other, and where requirements tend to get lost between them.',
       'Can explain BLE pairing to a product manager and a hardware engineer in the same breath. Both leave satisfied.',
     ],
   },
@@ -68,15 +68,10 @@ export const site = {
       bullets: [
         'Develop firmware for IoT pet products — smart feeders, automatic litterboxes, GPS trackers, and containment systems',
         'Architect a shared embedded platform covering device provisioning, cloud communication, and OTA firmware updates',
-        'Work across Espressif, Nordic, NXP, Infineon, and Silicon Labs Wi-Fi and BLE modules in C + FreeRTOS on AWS IoT',
+        'Work across Wi-Fi and BLE modules from five silicon vendors, in C and FreeRTOS on AWS IoT',
         'Own components from first commit to launch — and everything that comes after',
         'Work directly with customer service and QA when products ship — and when they don\'t behave',
       ],
-      tags: {
-        hw:    ['Espressif', 'Nordic', 'NXP (Marvell)', 'Infineon (Cypress)', 'Silicon Labs'],
-        sw:    ['C', 'FreeRTOS', 'AWS IoT'],
-        proto: ['BLE', 'Wi-Fi', 'OTA'],
-      },
     },
     {
       company: 'PetSafe Brands — USA',
@@ -87,14 +82,9 @@ export const site = {
       current: false,
       bullets: [
         'Built firmware for IoT pet products in C + FreeRTOS across Wi-Fi and BLE microcontrollers',
-        'Worked across Espressif, NXP, and Cypress modules — the embedded foundations that carried into the European role',
+        'Worked across modules from three silicon vendors — the embedded foundations that carried into the European role',
         'Supported product launches and kept things running as part of the embedded team',
       ],
-      tags: {
-        hw:    ['Espressif', 'NXP (Marvell)', 'Cypress'],
-        sw:    ['C', 'FreeRTOS', 'AWS IoT'],
-        proto: ['BLE', 'Wi-Fi'],
-      },
     },
   ],
 
