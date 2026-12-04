@@ -54,6 +54,3 @@ export function getLastWatched(): Promise<LastWatched | null> {
   })();
   return cached;
 }
-
-/** 4.5 -> "★★★★½" */
-export const stars = (rating: number) => '★'.repeat(Math.floor(rating)) + (rating % 1 ? '½' : '');

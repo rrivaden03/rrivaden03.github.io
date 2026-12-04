@@ -10,7 +10,7 @@ import ListItem from './ui/ListItem.astro';
 import CardTitle from './ui/CardTitle.astro';
 import TextLink from './ui/TextLink.astro';
 import { galleryImage } from '../data/galleryImages';
-import { getLastWatched, stars } from '../data/letterboxd';
+import { getLastWatched } from '../data/letterboxd';
 
 const tennis = site.hobbies.find(h => h.name === 'Tennis')!;
 const photography = site.hobbies.find(h => h.name === 'Photography')!;
@@ -44,12 +44,17 @@ const manual = site.now.watching;
 const watching = feed
   ? {
       title: feed.title,
-      meta: ['Film', feed.year].filter(Boolean).join(' · '),
+      year: feed.year,
       rating: feed.rating,
       watched: feed.watched,
+      url: feed.url,
       take: feed.title.toLowerCase() === manual.title.toLowerCase() ? manual.take : '',
     }
-  : { title: manual.title, meta: ['Film', manual.year].filter(Boolean).join(' · '), rating: null, watched: '', take: manual.take };
+  : { title: manual.title, year: manual.year, rating: null, watched: '', url: '', take: manual.take };
+// Stars out of five: the filled ones in zest, the rest dim, so 3/5 doesn't read as 3/3
+const starsFull = watching.rating === null ? 0 : Math.floor(watching.rating);
+const starsHalf = watching.rating !== null && watching.rating % 1 !== 0;
+const starsEmpty = watching.rating === null ? 0 : 5 - starsFull - (starsHalf ? 1 : 0);
 ---
 <Section id="hobbies" tone="dark">
   <SectionHeading
@@ -196,11 +201,15 @@ const watching = feed
             <CardTitle as="h4" tone="dark" class="mb-4">Watching</CardTitle>
             <!-- The hand-written fallback has no date, so it doesn't claim to be the latest film -->
             <SubLabel as="p" tone="dark" class="mb-2">{feed ? 'Last Watched' : 'Recently Watched'}</SubLabel>
-            <p class="font-display font-bold text-white text-base leading-snug">{watching.title}</p>
-            <p class="font-body text-night-muted text-sm">
-              {watching.meta}
+            <p class="font-display font-bold text-white text-base leading-snug">
+              {watching.url
+                ? <a href={watching.url} target="_blank" rel="noopener noreferrer" class="underline decoration-night-line underline-offset-4 hover:text-zest hover:decoration-zest transition-colors">{watching.title}<span class="sr-only"> on Letterboxd (opens in a new tab)</span></a>
+                : watching.title}
+            </p>
+            <p class="font-body text-night-muted text-sm tabular-nums">
+              {watching.year}
               {watching.rating !== null && (
-                <> · <span class="text-zest" role="img" aria-label={`Rated ${watching.rating} out of 5`}>{stars(watching.rating)}</span></>
+                <>{watching.year && ' · '}<span role="img" aria-label={`Rated ${watching.rating} out of 5`}><span class="text-zest">{'★'.repeat(starsFull)}{starsHalf && '½'}</span><span class="text-night-muted">{'☆'.repeat(starsEmpty)}</span></span></>
               )}
             </p>
             {watching.watched && (
