@@ -39,7 +39,7 @@ jobs:
       FRESHNESS_REPORT: freshness-report.md # scratch file in the job's checkout, never committed
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
       - name: Check dates in now.ts
