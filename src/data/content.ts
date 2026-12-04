@@ -175,7 +175,7 @@ export const site = {
 
   now: {
     // `take` is optional: leave it empty and the line is hidden.
-    reading: { title: 'Sometimes I Scare Myself', author: 'Jeneva Rose', genre: 'Thriller', take: '' },
+    reading: { title: 'Sometimes I Scare Myself', author: 'Jeneva Rose', genre: 'Horror', take: '' },
     // Fallback only: the card shows the latest film from Letterboxd at build time.
     // This `take` is shown only while this title is also the latest film there.
     watching: { title: 'Spider-Man: Brand New Day', type: 'Film', genre: 'Superhero Action', take: 'Peter Parker in pain and suffering is what I have been asking for years.' },
