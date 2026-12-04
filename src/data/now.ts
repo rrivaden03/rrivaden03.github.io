@@ -14,13 +14,14 @@
  */
 export const now = {
   tennis: {
-    club: 'Dundalk LTC',
+    club: 'Dundalk Tennis Club',
     wins: 30,
     losses: 16,
     status: 'Training block · no tournaments right now',
+    // One pattern: event · result · month. The year comes from `updated` (the "2026 season" tag), so leave it out here.
     achievements: [
-      'Leinster Spring League Doubles Champions · May 2026',
-      "Newry Open 2026 Women's Doubles Cup Winner",
+      'Leinster Spring League · Doubles Champions · May',
+      "Newry Open · Women's Doubles Cup · August",
     ],
     updated: '2026-12-04',
   },
@@ -29,7 +30,7 @@ export const now = {
     booksRead: 35,
     goal: 40,
     // `take` is optional: leave it empty ('') and the line is hidden.
-    current: { title: 'Sometimes I Scare Myself', author: 'Jeneva Rose', genre: 'Horror', take: '' },
+    current: { title: 'Sometimes I Scare Myself', author: 'Jeneva Rose', genre: 'Horror', take: 'The right kind of twisted I needed to get me out of a book slump.' },
     updated: '2026-12-04',
   },
 
