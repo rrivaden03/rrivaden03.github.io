@@ -100,7 +100,8 @@ export const site = {
   education: 'Computer Engineering · Iowa State University',
 
   hobbies: [
-    { name: 'Tennis', blurb: 'Doubles champion. Serves still pending.', badge: 'Doubles Champs', image: tennisImg, alt: 'Romina and her Leinster League tennis team holding championship shields at Carlow LTC', objectPos: '60% 50%', scale: 1.2 },
+    // The photo opens the page in the Hero; Hobbies shows the season record. The titles live in now.ts (achievements), not here.
+    { name: 'Tennis', blurb: 'Serves still pending.', image: tennisImg, alt: 'Romina and her Leinster League tennis team holding championship shields at Carlow LTC', objectPos: '60% 50%' },
     { name: 'Photography', blurb: 'Phone in hand. The crow didn\'t even flinch.', image: cliffsImg, alt: 'A crow perched at the Cliffs of Moher, Ireland', objectPos: 'center' },
     { name: 'Reading', blurb: 'Dark, tense, mysterious, and somehow also hopeful.', progress: { current: live.reading.booksRead, goal: live.reading.goal, updated: live.reading.updated }, genres: ['Thriller', 'Sci-Fi', 'Romance', 'Historical Fiction', 'Non-Fiction'] },
     { name: '& Also', also: [

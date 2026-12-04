@@ -57,37 +57,22 @@ const watching = feed
 
   <div class="space-y-16 md:space-y-20">
 
-    <!-- Tennis: photo + season record together -->
+    <!-- Tennis: the season record only. The team photo opens the page in the Hero, which links here,
+         so this card is the record behind that photo rather than the photo again. The championship
+         is said once here, in Season Highlights, which comes from now.ts and resets with the season. -->
     <div class="reveal">
       <SubLabel tone="dark" class="mb-6">Tennis</SubLabel>
-      <div class="grid lg:grid-cols-5 gap-4">
-        <div class="relative rounded-2xl overflow-hidden aspect-[4/3] lg:aspect-auto lg:col-span-2 min-h-[16rem]">
-          <Image
-            src={tennis.image!}
-            alt={tennis.alt ?? tennis.name}
-            widths={[480, 800, 1200]}
-            sizes="(min-width: 1024px) 460px, (min-width: 640px) 90vw, 100vw"
-            loading="lazy"
-            decoding="async"
-            style={`--s: ${tennis.scale ?? 1}; object-position: ${tennis.objectPos ?? 'center'}; transform-origin: ${tennis.objectPos ?? 'center'}`}
-            class="photo-img absolute inset-0 w-full h-full object-cover"
-          />
-          <div class="absolute inset-0 bg-gradient-to-t from-night/85 via-night/10 to-transparent"></div>
-          <div class="absolute bottom-4 left-4 right-4 flex flex-wrap items-end justify-between gap-2">
-            <p class="font-body text-white text-sm leading-relaxed">{tennis.blurb}</p>
-            {tennis.badge && (
-              <Tag variant="zest">{tennis.badge}</Tag>
-            )}
+      <Card tone="dark">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-8">
+          <div>
+            <SubLabel as="p" tone="dark">{site.tennisCard.club}</SubLabel>
+            {tennis.blurb && <p class="font-body text-sm text-night-soft mt-1">{tennis.blurb}</p>}
           </div>
+          <Tag variant="zest" tone="dark">{tennisYear} season</Tag>
         </div>
 
-        <Card tone="dark" class="lg:col-span-3 flex flex-col">
-          <div class="flex items-center justify-between mb-8">
-            <SubLabel as="p" tone="dark">{site.tennisCard.club}</SubLabel>
-            <Tag variant="zest" tone="dark">{tennisYear} season</Tag>
-          </div>
-
-          <div class="flex justify-around text-center mb-8 tabular-nums">
+        <div class="grid lg:grid-cols-2 lg:items-center gap-8 lg:gap-0">
+          <div class="flex justify-around text-center tabular-nums lg:pr-8">
             <div>
               <p class="font-display font-bold text-white leading-none mb-2" style="font-size: clamp(2.8rem, 7vw, 4.5rem);">{site.tennisCard.wins}</p>
               <SubLabel as="p" tone="dark">Wins</SubLabel>
@@ -97,32 +82,34 @@ const watching = feed
               <SubLabel as="p" tone="dark">Losses</SubLabel>
             </div>
             <div>
-              <p class="font-display font-bold text-zest leading-none mb-2" style="font-size: clamp(2.8rem, 7vw, 4.5rem);">{winRate}</p>
+              <p class="font-display font-bold text-white leading-none mb-2" style="font-size: clamp(2.8rem, 7vw, 4.5rem);">{winRate}</p>
               <SubLabel as="p" tone="dark">Win Rate</SubLabel>
             </div>
           </div>
 
-          <div class="mt-auto border-t border-night-line pt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-0">
+          <div class="border-t border-night-line pt-5 lg:border-t-0 lg:pt-0 lg:border-l lg:pl-8 space-y-5">
             <div>
               <SubLabel as="p" tone="dark" class="mb-2">Status</SubLabel>
               <p class="font-body text-night-soft text-sm">{site.tennisCard.status}</p>
             </div>
-            <div class="sm:border-l sm:border-night-line sm:pl-6">
-              <SubLabel as="p" tone="dark" class="mb-2">Season Highlights</SubLabel>
-              <ul class="space-y-1.5">
-                {site.tennisCard.achievements.map((achievement) => (
-                  <li class="flex gap-2 font-display font-bold text-white text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 mt-0.5 text-zest"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span>{achievement}</span></li>
-                ))}
-              </ul>
-            </div>
+            {site.tennisCard.achievements.length > 0 && (
+              <div>
+                <SubLabel as="p" tone="dark" class="mb-2">Season Highlights</SubLabel>
+                <ul class="space-y-1.5">
+                  {site.tennisCard.achievements.map((achievement) => (
+                    <li class="flex gap-2 font-display font-bold text-white text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 mt-0.5 text-zest"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span>{achievement}</span></li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
+        </div>
 
-          <div class="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-            <TextLink href={site.social.tennis} tone="dark" external>Tennis Ireland profile</TextLink>
-            <p class="font-body text-xs text-night-muted">Updated <time datetime={site.tennisCard.updated}>{fmtDate(site.tennisCard.updated)}</time></p>
-          </div>
-        </Card>
-      </div>
+        <div class="mt-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <TextLink href={site.social.tennis} tone="dark" external>Tennis Ireland profile</TextLink>
+          <p class="font-body text-xs text-night-muted">Updated <time datetime={site.tennisCard.updated}>{fmtDate(site.tennisCard.updated)}</time></p>
+        </div>
+      </Card>
     </div>
 
     <!-- Photography: one row of tiles, the crow first -->
@@ -225,9 +212,3 @@ const watching = feed
 
   </div>
 </Section>
-
-<style>
-  .photo-img {
-    transform: scale(var(--s, 1));
-  }
-</style>
