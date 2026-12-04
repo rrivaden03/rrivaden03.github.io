@@ -32,8 +32,9 @@ const { photo, index, sizes, widths = [400, 700, 1000], eager = false } = Astro.
     decoding="async"
     class="w-full h-auto block transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
   />
-  <span aria-hidden="true" class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-night/80 to-transparent pointer-events-none"></span>
-  <span class="absolute inset-x-0 bottom-0 p-3 font-body text-xs text-white leading-snug line-clamp-2">{photo.caption}</span>
+  <span aria-hidden="true" class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-night/90 via-night/50 to-transparent pointer-events-none"></span>
+  <!-- Visible label only: the alt text already names the place for screen readers -->
+  <span aria-hidden="true" class="absolute inset-x-0 bottom-0 p-3 font-body text-xs text-white leading-snug line-clamp-2">{photo.caption}</span>
 </button>
 
 <style>

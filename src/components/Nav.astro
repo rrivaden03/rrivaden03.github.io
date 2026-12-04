@@ -30,6 +30,7 @@ const socials = [
 
 <a
   href={home ? '#about' : '#photos'}
+  class:list={[dark && 'focus-visible:outline-white']}
   class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:px-5 focus:py-2.5 focus:bg-brand focus:text-white focus:rounded-full focus:font-body focus:text-sm"
 >
   {home ? 'Skip to content' : 'Skip to photos'}

@@ -20,8 +20,15 @@ const groups = countries
   .filter(g => g.photos.length > 0);
 const ordered = [lead, ...groups.flatMap(g => g.photos)];
 
-// Row layout: each photo keeps its own shape; wide panoramas take a whole row
+// Row layout: each photo keeps its own shape; `wide` photos take a whole row
 const ratioOf = (p: { width: number; height: number }) => +(p.width / p.height).toFixed(3);
+// What the browser should download for each tile, from the row heights in the CSS below
+// (phones: landscapes full width, portraits in pairs; larger screens: about the row height times the shape)
+const sizesOf = (p: { width: number; height: number; wide?: boolean; portrait?: boolean }) => {
+  const ar = ratioOf(p);
+  if (p.wide) return `(min-width: 1152px) ${Math.min(1152, Math.round(ar * 280 * 2.2))}px, (min-width: 640px) ${Math.min(100, Math.round(ar * 220 * 2.2 / 7.7))}vw, 100vw`;
+  return `(min-width: 1024px) ${Math.round(ar * 280 * 1.45)}px, (min-width: 640px) ${Math.round(ar * 220 * 1.3)}px, ${p.portrait ? 50 : 100}vw`;
+};
 
 // Each photo's link name, from its file: /gallery#berlin-staatsoper-dog
 const slugOf = (src: string) => src.split('/').pop()!.replace(/\.[^.]+$/, '');
@@ -29,14 +36,17 @@ const slugOf = (src: string) => src.split('/').pop()!.replace(/\.[^.]+$/, '');
 // Full-screen viewer: a phone-sized and a desktop-sized version per photo, re-encoded from the original
 const lightboxPhotos = await Promise.all(ordered.map(async photo => {
   const asset = galleryImage(photo.src);
+  // Astro never upscales, so describe each file by its real width (portraits top out at 1350px)
+  const mw = Math.min(1000, asset.width);
+  const lw = Math.min(1800, asset.width);
   const [medium, large] = await Promise.all([
-    getImage({ src: asset, width: 1000, format: 'webp', quality: 80 }),
-    getImage({ src: asset, width: 1800, format: 'webp', quality: 80 }),
+    getImage({ src: asset, width: mw, format: 'webp', quality: 80 }),
+    getImage({ src: asset, width: lw, format: 'webp', quality: 80 }),
   ]);
   return {
     slug: slugOf(photo.src),
     src: large.src,
-    srcset: `${medium.src} 1000w, ${large.src} 1800w`,
+    srcset: `${medium.src} ${mw}w, ${large.src} ${lw}w`,
     alt: photo.alt,
     caption: photo.caption,
     note: photo.note ?? '',
@@ -58,8 +68,8 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
     <div class="max-w-6xl mx-auto">
 
       <!-- Header: title and intro beside the lead photo on wide screens, stacked on phones -->
-      <div class="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-8 lg:gap-12 items-end">
-        <div class="lg:pb-2">
+      <div class="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-8 lg:gap-12 items-center">
+        <div>
           <h1 class="font-display text-4xl md:text-5xl font-bold text-white mb-2">Places I've Stood</h1>
           <span aria-hidden="true" class="block h-1 w-14 bg-zest rounded-full mb-4"></span>
           <p class="font-body text-night-soft text-base max-w-md">
@@ -87,12 +97,12 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
           </h2>
           <ul class="rows" role="list">
             {group.photos.map(photo => (
-              <li class:list={[{ wide: photo.wide }]} style={`--ar: ${ratioOf(photo)}`}>
+              <li class:list={[{ wide: photo.wide, portrait: photo.portrait }]} style={`--ar: ${ratioOf(photo)}`}>
                 <GalleryTile
                   photo={photo}
                   index={ordered.indexOf(photo)}
-                  sizes={photo.wide ? '(min-width: 1152px) 1152px, 100vw' : '(min-width: 1024px) 460px, (min-width: 640px) 50vw, 100vw'}
-                  widths={photo.wide ? [700, 1200, 1800] : undefined}
+                  sizes={sizesOf(photo)}
+                  widths={photo.wide ? [700, 1200, 1800] : [300, 400, 700, 1000]}
                 />
               </li>
             ))}
@@ -104,7 +114,7 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
       <footer class="mt-20 md:mt-28 pt-10 border-t border-night-line flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-8">
         <p class="font-display text-xl md:text-2xl font-bold text-white">More whenever I've been somewhere new.</p>
         <div class="flex flex-wrap gap-x-8">
-          <TextLink href="/#hobbies" tone="dark">Back to Off the Clock</TextLink>
+          <TextLink href="/#hobbies" tone="dark">Back to the homepage</TextLink>
           <TextLink href="/#contact" tone="dark">Get in touch</TextLink>
         </div>
       </footer>
@@ -120,6 +130,7 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
         <figcaption class="flex items-baseline gap-3 font-body text-sm text-night-soft text-center px-14 md:px-0">
           <span id="lb-count" class="tabular-nums text-night-muted shrink-0"></span>
           <span id="lb-caption"></span>
+          <button id="lb-share" type="button" class="lb-share shrink-0 text-night-muted hover:text-white underline underline-offset-4 decoration-night-line hover:decoration-zest transition-colors">Copy link</button>
         </figcaption>
         <!-- Optional one-liner per photo (`note` in content.ts); hidden when empty -->
         <p id="lb-note" class="font-body text-sm italic text-night-muted text-center max-w-prose px-14 md:px-0 -mt-1" hidden></p>
@@ -142,6 +153,7 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
 
 <style is:global>
   html:has(main[data-tone='dark']), html:has(main[data-tone='dark']) body { background: theme('colors.night.DEFAULT'); }
+  html { scroll-padding-top: 5.5rem; }
   ::selection { background: theme('colors.zest.DEFAULT'); color: theme('colors.night.DEFAULT'); }
 </style>
 
@@ -161,14 +173,22 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
     justify-content: center;
   }
   .rows > li {
-    flex: var(--ar) 1 calc(var(--ar) * var(--h));
     min-width: 0;
-    /* A short last row grows a little, then sits centred, instead of one photo filling the page */
-    max-width: calc(var(--ar) * var(--h) * 1.8);
+  }
+  /* Phones, one rule: landscapes full width, portraits side by side in pairs */
+  @media (max-width: 639px) {
+    .rows > li { flex: 1 1 100%; }
+    .rows > li.portrait { flex: 0 1 calc(50% - 0.375rem); }
   }
   @media (min-width: 640px) {
     .rows { --h: 220px; gap: 1rem; }
-    .rows > li.wide { flex-basis: 100%; max-width: none; }
+    .rows > li {
+      flex: var(--ar) 1 calc(var(--ar) * var(--h));
+      /* Rows stretch to fill the width; a short last row stops at 1.5x and sits centred */
+      max-width: calc(var(--ar) * var(--h) * 1.5);
+    }
+    /* `wide` photos get a row of their own: panoramas run edge to edge, others become a centred feature */
+    .rows > li.wide { flex-basis: 100%; max-width: calc(var(--ar) * var(--h) * 2.2); }
   }
   @media (min-width: 1024px) {
     .rows { --h: 280px; }
@@ -185,7 +205,7 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
     margin: 0;
     padding: 0;
     border: 0;
-    background: rgb(13 26 58 / 0.97); /* night */
+    background: theme('colors.night.DEFAULT');
     color: white;
   }
   .lightbox::backdrop {
@@ -256,11 +276,21 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
   const indexOfSlug = slug => photos.findIndex(p => p.slug === slug);
   const preload = i => { const p = photos[(i + total) % total]; const im = new Image(); im.sizes = '100vw'; im.srcset = p.srcset; };
 
-  // Swap caption, counter and image together, only once the new image has decoded
+  // Caption, counter and the tile's thumbnail appear at once; the full-size photo replaces the thumbnail once decoded
   async function show(i) {
     current = (i + total) % total;
     const p = photos[current];
     const token = ++loadToken;
+    lbCap.textContent = p.caption;
+    lbNote.textContent = p.note;
+    lbNote.hidden = !p.note;
+    lbCount.textContent = `${current + 1} / ${total}`;
+    lbStatus.textContent = `${current + 1} of ${total}, ${p.caption}${p.note ? `. ${p.note}` : ''}`;
+    lbImg.alt = p.alt;
+    const thumb = tiles[current]?.querySelector('img');
+    lbImg.removeAttribute('srcset');
+    if (thumb?.currentSrc && thumb.complete && thumb.naturalWidth) lbImg.src = thumb.currentSrc;
+    else lbImg.removeAttribute('src');
     lbImg.setAttribute('aria-busy', 'true');
     const next = new Image();
     next.sizes = '100vw';
@@ -270,18 +300,13 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
     if (token !== loadToken) return;   // a newer step won
     lbImg.srcset = p.srcset;
     lbImg.src = p.src;
-    lbImg.alt = p.alt;
-    lbCap.textContent = p.caption;
-    lbNote.textContent = p.note;
-    lbNote.hidden = !p.note;
-    lbCount.textContent = `${current + 1} / ${total}`;
-    lbStatus.textContent = `${current + 1} of ${total}, ${p.caption}${p.note ? `. ${p.note}` : ''}`;
     lbImg.removeAttribute('aria-busy');
     preload(current + 1);
     preload(current - 1);
   }
 
   function open(i, { push = true } = {}) {
+    show(i);   // sets the caption first, so the dialog is named after this photo as it opens
     if (!lb.open) {
       lb.showModal();
       document.body.style.overflow = 'hidden';
@@ -289,7 +314,6 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
     const hash = `#${photos[(i + total) % total].slug}`;
     if (push && !pushed) { history.pushState({ lightbox: true }, '', hash); pushed = true; }
     else history.replaceState(history.state, '', hash);
-    show(i);
   }
 
   function step(dir) {
@@ -327,9 +351,9 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
   // Escape: let our close path run instead of the dialog's own
   lb.addEventListener('cancel', e => { e.preventDefault(); requestClose(); });
 
-  // Click anywhere that isn't the photo or a control closes it
+  // Click anywhere outside the photo, its caption and the controls closes it
   lb.addEventListener('click', e => {
-    if (e.target.closest('button') || e.target === lbImg) return;
+    if (e.target.closest('button, figure')) return;
     requestClose();
   });
 
@@ -360,6 +384,24 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
     const fail = () => img.classList.add('failed');
     if (img.complete && img.naturalWidth === 0 && img.currentSrc) fail();
     else img.addEventListener('error', fail, { once: true });
+  });
+
+  // Copy link (or the share sheet on phones) for the open photo
+  const share = document.getElementById('lb-share');
+  share.addEventListener('click', async () => {
+    const url = location.href;
+    try {
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        await navigator.share({ title: photos[current].caption, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      share.textContent = 'Link copied';
+      lbStatus.textContent = 'Link copied';
+    } catch {
+      share.textContent = 'Copy failed';
+    }
+    setTimeout(() => { share.textContent = 'Copy link'; }, 2000);
   });
 
   // Swipe between photos
