@@ -16,7 +16,7 @@ const tennis = site.hobbies.find(h => h.name === 'Tennis')!;
 const photography = site.hobbies.find(h => h.name === 'Photography')!;
 const reading = site.hobbies.find(h => h.name === 'Reading')!;
 const also = site.hobbies.find(h => h.name === '& Also')!;
-const teaser = site.gallery.filter(p => !p.portrait).slice(0, 3);
+const teaser = site.gallery.filter(p => p.teaser);
 // Hand-edited numbers: no matches yet shows a dash, not NaN
 const played = site.tennisCard.wins + site.tennisCard.losses;
 const winRate = played > 0 ? `${Math.round(site.tennisCard.wins / played * 100)}%` : '—';

@@ -1,14 +1,31 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { Image, getImage } from 'astro:assets';
+import { getImage } from 'astro:assets';
+import GalleryTile from '../components/GalleryTile.astro';
+import Flag from '../components/ui/Flag.astro';
 import { site } from '../data/content';
 import { galleryImage } from '../data/galleryImages';
+
+// Page order: the lead photo, then one group per country in the intro's order
+const countries = [
+  { code: 'de', name: 'Germany' },
+  { code: 'ie', name: 'Ireland' },
+  { code: 'at', name: 'Austria' },
+] as const;
+const lead = site.gallery.find(p => p.lead) ?? site.gallery[0];
+const groups = countries
+  .map(c => ({ ...c, photos: site.gallery.filter(p => p !== lead && p.country === c.code) }))
+  .filter(g => g.photos.length > 0);
+const ordered = [lead, ...groups.flatMap(g => g.photos)];
+
+// Row layout: each photo keeps its own shape; wide panoramas take a whole row
+const ratioOf = (p: { width: number; height: number }) => +(p.width / p.height).toFixed(3);
 
 // Each photo's link name, from its file: /gallery#berlin-staatsoper-dog
 const slugOf = (src: string) => src.split('/').pop()!.replace(/\.[^.]+$/, '');
 
 // Full-screen viewer: a phone-sized and a desktop-sized version per photo, re-encoded from the original
-const lightboxPhotos = await Promise.all(site.gallery.map(async photo => {
+const lightboxPhotos = await Promise.all(ordered.map(async photo => {
   const asset = galleryImage(photo.src);
   const [medium, large] = await Promise.all([
     getImage({ src: asset, width: 1000, format: 'webp', quality: 80 }),
@@ -54,41 +71,48 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
   <main class="pt-28 pb-24 px-6 bg-stone-50 min-h-screen">
     <div class="max-w-6xl mx-auto">
 
-      <div class="mb-12">
-        <h1 class="font-display text-4xl md:text-5xl font-bold text-stone-900 mb-2">Through the Lens</h1>
-        <span aria-hidden="true" class="block h-1 w-14 bg-brand rounded-full mb-4"></span>
-        <p class="font-body text-stone-600 text-base max-w-lg">
-          Christmas markets, grass courts, coastal sunsets, and dogs that didn't ask to be famous. Germany mostly, Ireland always, Austria whenever possible.
-        </p>
+      <!-- Header: title and intro beside the lead photo on wide screens, stacked on phones -->
+      <div class="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-8 lg:gap-12 items-end">
+        <div class="lg:pb-2">
+          <h1 class="font-display text-4xl md:text-5xl font-bold text-stone-900 mb-2">Through the Lens</h1>
+          <span aria-hidden="true" class="block h-1 w-14 bg-brand rounded-full mb-4"></span>
+          <p class="font-body text-stone-600 text-base max-w-md">
+            Christmas markets, grass courts, coastal sunsets, and dogs that didn't ask to be famous. Germany mostly, Ireland always, Austria whenever possible.
+          </p>
+        </div>
+        <div id="photos">
+          <GalleryTile
+            photo={lead}
+            index={0}
+            eager
+            widths={[700, 1000, 1400]}
+            sizes="(min-width: 1152px) 760px, (min-width: 1024px) 66vw, 100vw"
+          />
+        </div>
       </div>
 
-      <!-- Masonry grid: each photo is a real button named by its alt text, caption always visible -->
-      <ul id="photos" class="masonry" aria-label={`${site.gallery.length} photos`}>
-        {site.gallery.map((photo, i) => (
-          <li class="masonry-item">
-            <button
-              type="button"
-              class="photo group relative block w-full rounded-xl overflow-hidden bg-stone-200 cursor-zoom-in text-left"
-              data-index={i}
-            >
-              <span class="sr-only">Open photo: </span>
-              <Image
-                src={galleryImage(photo.src)}
-                alt={photo.alt}
-                widths={[400, 700, 1000]}
-                sizes="(min-width: 1024px) 370px, (min-width: 640px) 50vw, 100vw"
-                loading={i === 0 ? 'eager' : 'lazy'}
-                fetchpriority={i === 0 ? 'high' : 'auto'}
-                decoding="async"
-                class="w-full h-auto block transition-transform duration-500 group-hover:scale-[1.03]"
-              />
-              <!-- Same caption treatment as the home page teaser; also labels a photo that failed to load -->
-              <span aria-hidden="true" class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-night/80 to-transparent pointer-events-none"></span>
-              <span class="absolute inset-x-0 bottom-0 p-3 font-body text-xs text-white leading-relaxed">{photo.caption}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      <!-- One section per country; photos run left to right in rows of equal height -->
+      {groups.map(group => (
+        <section aria-labelledby={`g-${group.code}`} class="mt-16 md:mt-20">
+          <h2 id={`g-${group.code}`} class="flex items-center gap-3 font-display text-2xl md:text-3xl font-bold text-stone-900 mb-5 md:mb-6">
+            <Flag code={group.code} class="w-7 h-[1.15rem]" />
+            {group.name}
+            <span class="font-body text-sm font-normal text-stone-500">{group.photos.length} photos</span>
+          </h2>
+          <ul class="rows" role="list">
+            {group.photos.map(photo => (
+              <li class:list={[{ wide: photo.wide }]} style={`--ar: ${ratioOf(photo)}`}>
+                <GalleryTile
+                  photo={photo}
+                  index={ordered.indexOf(photo)}
+                  sizes={photo.wide ? '(min-width: 1152px) 1152px, 100vw' : '(min-width: 1024px) 460px, (min-width: 640px) 50vw, 100vw'}
+                  widths={photo.wide ? [700, 1200, 1800] : undefined}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
 
     </div>
   </main>
@@ -120,30 +144,32 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
 </Layout>
 
 <style>
-  .masonry {
-    columns: 1;
-    column-gap: 1rem;
+  /* Justified rows: every photo in a row shares one height and keeps its own shape (no cropping).
+     Each item's share of the row is its aspect ratio (--ar); --h is the target row height. */
+  .rows {
+    --h: 150px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
     list-style: none;
     margin: 0;
     padding: 0;
   }
+  .rows {
+    justify-content: center;
+  }
+  .rows > li {
+    flex: var(--ar) 1 calc(var(--ar) * var(--h));
+    min-width: 0;
+    /* A short last row grows a little, then sits centred, instead of one photo filling the page */
+    max-width: calc(var(--ar) * var(--h) * 1.8);
+  }
   @media (min-width: 640px) {
-    .masonry { columns: 2; }
+    .rows { --h: 220px; gap: 1rem; }
+    .rows > li.wide { flex-basis: 100%; max-width: none; }
   }
   @media (min-width: 1024px) {
-    .masonry { columns: 3; }
-  }
-  .masonry-item {
-    break-inside: avoid;
-    margin-bottom: 1rem;
-  }
-  /* Hide the browser's alt-text rendering while loading; the visible caption names a failed photo */
-  .photo img {
-    color: transparent;
-  }
-  .photo:focus-visible {
-    outline-offset: 3px;
-    border-radius: 0.75rem;
+    .rows { --h: 280px; }
   }
 
   /* Native dialog, stretched to the viewport */

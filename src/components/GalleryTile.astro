@@ -1,0 +1,48 @@
+---
+/**
+ * One gallery photo: a button that opens the lightbox at `index`.
+ * Its accessible name is the photo's alt text; the caption stays visible
+ * (also naming a photo that failed to load).
+ */
+import { Image } from 'astro:assets';
+import { galleryImage } from '../data/galleryImages';
+
+interface Props {
+  photo: { src: string; alt: string; caption: string };
+  index: number;
+  sizes: string;
+  widths?: number[];
+  eager?: boolean;
+}
+const { photo, index, sizes, widths = [400, 700, 1000], eager = false } = Astro.props;
+---
+<button
+  type="button"
+  class="photo group relative block w-full rounded-xl overflow-hidden bg-stone-200 cursor-zoom-in text-left"
+  data-index={index}
+>
+  <span class="sr-only">Open photo: </span>
+  <Image
+    src={galleryImage(photo.src)}
+    alt={photo.alt}
+    widths={widths}
+    sizes={sizes}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : 'auto'}
+    decoding="async"
+    class="w-full h-auto block transition-transform duration-500 group-hover:scale-[1.03]"
+  />
+  <span aria-hidden="true" class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-night/80 to-transparent pointer-events-none"></span>
+  <span class="absolute inset-x-0 bottom-0 p-3 font-body text-xs text-white leading-relaxed">{photo.caption}</span>
+</button>
+
+<style>
+  /* Hide the browser's alt-text rendering while loading; the visible caption names a failed photo */
+  .photo :global(img) {
+    color: transparent;
+  }
+  .photo:focus-visible {
+    outline-offset: 3px;
+    border-radius: 0.75rem;
+  }
+</style>

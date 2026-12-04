@@ -4,7 +4,7 @@
  * so country marks are drawn instead. Decorative: the country name is always in adjacent text.
  */
 interface Props {
-  code: 've' | 'us' | 'ie' | 'de';
+  code: 've' | 'us' | 'ie' | 'de' | 'at';
   class?: string;
 }
 const { code, class: className = '' } = Astro.props;
@@ -42,6 +42,12 @@ const veStars = Array.from({ length: 8 }, (_, i) => {
       <rect width="24" height="5.34" fill="#000" />
       <rect y="5.33" width="24" height="5.34" fill="#DD0000" />
       <rect y="10.66" width="24" height="5.34" fill="#FFCE00" />
+    </>
+  )}
+  {code === 'at' && (
+    <>
+      <rect width="24" height="16" fill="#C8102E" />
+      <rect y="5.33" width="24" height="5.34" fill="#fff" />
     </>
   )}
   {code === 'us' && (
