@@ -152,13 +152,32 @@ export const site = {
     { src: '/gallery/clogherhead-beach.jpg',         alt: 'A dog silhouetted on the vast wet sands of Clogherhead Beach at dawn, standing alone against a soft pink and blue sunrise sky, reflection shimmering in the low tide below', caption: 'Clogherhead, Ireland', portrait: false, width: 1800, height: 1350 },
   ],
 
+  // `url` and `linkLabel` are optional: a project without a url shows no link.
+  // `live: true` adds the lime "live" dot to the status tag.
   projects: [
+    {
+      name: 'Dundalk TBS Ladder',
+      description: "Started as an experiment in spec-driven development: write the spec first, let tools like Spec Kit and Impeccable hold me to it, and see what survives contact with real requirements. It survived, and turned into a ladder for the Tennis, Badminton & Squash club. Members challenge each other, enter scores, and the rankings sort themselves out. It's live and getting its final checks; members get it around the new year.",
+      stack: ['Next.js', 'TypeScript', 'Prisma', 'PostgreSQL', 'Playwright', 'Spec Kit'],
+      status: 'Soft launch', // switch to 'Live' once it's open to members
+      live: true,
+    },
     {
       name: 'Dundalk Tennis Club',
       description: 'A full-stack site for the club I play for — events, news, memberships, and a headless CMS. Built alongside a fellow club player who happens to be an experienced web developer and has been patient enough to introduce me to every tool on that stack. What started as "how hard can it be" turned into a Next.js monorepo.',
       stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Sanity CMS'],
       url: 'https://dundalkltc.com',
       status: 'Live',
+      live: true,
+    },
+    {
+      name: 'This site',
+      description: "Rebuilt from an old Jekyll site with a PDF résumé into an Astro site where the engineer and the person get equal space. The résumé became an interactive timeline, my travel photos got a proper gallery, and it all runs on a small set of shared components, built to work with a keyboard and with reduced motion. Behind the scenes it rebuilds weekly, pulls my latest film from Letterboxd, and opens a GitHub issue when my tennis or reading numbers go stale. Mostly an elaborate way of reminding myself to update things.",
+      stack: ['Astro', 'TypeScript', 'Tailwind CSS', 'GitHub Actions', 'Vercel'],
+      url: 'https://github.com/rrivaden03/rrivaden03.github.io',
+      linkLabel: 'View source',
+      status: 'Live',
+      live: true,
     },
   ],
 
