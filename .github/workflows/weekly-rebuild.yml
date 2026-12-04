@@ -36,7 +36,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       LABEL: site-upkeep
-      FRESHNESS_REPORT: ${{ runner.temp }}/freshness.md
+      FRESHNESS_REPORT: freshness-report.md # scratch file in the job's checkout, never committed
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
