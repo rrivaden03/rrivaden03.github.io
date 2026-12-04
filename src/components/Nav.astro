@@ -1,12 +1,24 @@
 ---
 import { site } from '../data/content';
 
+interface Props {
+  /** 'home' links to sections on this page; 'gallery' links back into the home page and uses the navy (dark) styling */
+  page?: 'home' | 'gallery';
+}
+const { page = 'home' } = Astro.props;
+const home = page === 'home';
+const dark = !home;
+// Section links work from any page: '#about' on home, '/#about' elsewhere
+const at = (hash: string) => (home ? hash : `/${hash}`);
+// Pick the light or dark class set
+const tone = (light: string, night: string) => (dark ? night : light);
+
 // "Work" spans Skills, Experience and Projects: it lights up while any of them is on screen.
 const links = [
-  { label: 'About',         href: '#about',  sections: ['about'] },
-  { label: 'Work',          href: '#skills', sections: ['skills', 'experience', 'projects'] },
-  { label: 'Off the Clock', href: '#hobbies', sections: ['hobbies'] },
-  { label: 'Photos',        href: '/gallery' },
+  { label: 'About',         href: at('#about'),  sections: ['about'] },
+  { label: 'Work',          href: at('#skills'), sections: ['skills', 'experience', 'projects'] },
+  { label: 'Off the Clock', href: at('#hobbies'), sections: ['hobbies'] },
+  { label: 'Photos',        href: '/gallery', current: page === 'gallery' },
 ];
 const githubPath = 'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12';
 const linkedinPath = 'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z';
@@ -17,18 +29,23 @@ const socials = [
 ---
 
 <a
-  href="#about"
+  href={home ? '#about' : '#photos'}
   class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:px-5 focus:py-2.5 focus:bg-brand focus:text-white focus:rounded-full focus:font-body focus:text-sm"
 >
-  Skip to content
+  {home ? 'Skip to content' : 'Skip to photos'}
 </a>
 
 <header
   id="nav"
+  data-tone={dark ? 'dark' : undefined}
   class="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
 >
   <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-    <a href="#top" class="font-display text-xl font-bold tracking-tight text-stone-900 inline-flex items-center min-h-11" aria-label="Romina Rivadeneira, back to top">
+    <a
+      href={home ? '#top' : '/'}
+      class:list={['font-display text-xl font-bold tracking-tight inline-flex items-center min-h-11', tone('text-stone-900', 'text-white')]}
+      aria-label={home ? 'Romina Rivadeneira, back to top' : 'Romina Rivadeneira, home'}
+    >
       RR<span class="text-zest">.</span>
     </a>
 
@@ -37,13 +54,14 @@ const socials = [
       {links.map(l => (
         <a
           href={l.href}
-          data-sections={l.sections?.join(' ')}
-          class="nav-link py-2 text-sm font-medium text-stone-500 hover:text-stone-900 transition-colors"
+          data-sections={home ? l.sections?.join(' ') : undefined}
+          aria-current={l.current ? 'page' : undefined}
+          class:list={['nav-link py-2 text-sm font-medium transition-colors', tone('text-stone-500 hover:text-stone-900', 'text-night-muted hover:text-white')]}
         >
           {l.label}
         </a>
       ))}
-      <span aria-hidden="true" class="h-5 w-px bg-stone-300"></span>
+      <span aria-hidden="true" class:list={['h-5 w-px', tone('bg-stone-300', 'bg-night-line')]}></span>
       <div class="flex items-center -mx-2">
         {socials.map(s => (
           <a
@@ -52,16 +70,16 @@ const socials = [
             rel="noopener noreferrer"
             aria-label={`${s.label} (opens in a new tab)`}
             title={s.label}
-            class="w-11 h-11 flex items-center justify-center text-stone-500 hover:text-stone-900 transition-colors"
+            class:list={['w-11 h-11 flex items-center justify-center transition-colors', tone('text-stone-500 hover:text-stone-900', 'text-night-muted hover:text-white')]}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={s.path} /></svg>
           </a>
         ))}
       </div>
       <a
-        href="#contact"
-        data-sections="contact"
-        class="nav-cta inline-flex items-center px-5 min-h-11 rounded-full bg-brand hover:bg-brand-hover text-white text-sm font-medium transition-colors"
+        href={at('#contact')}
+        data-sections={home ? 'contact' : undefined}
+        class:list={['nav-cta inline-flex items-center px-5 min-h-11 rounded-full text-sm font-medium transition-colors', tone('bg-brand hover:bg-brand-hover text-white', 'bg-white hover:bg-night-soft text-night')]}
       >
         Contact
       </a>
@@ -75,41 +93,42 @@ const socials = [
       aria-expanded="false"
       aria-controls="mobile-menu"
     >
-      <span class="menu-bar block w-6 h-0.5 bg-stone-700 transition-transform duration-200" data-bar="1"></span>
-      <span class="menu-bar block w-6 h-0.5 bg-stone-700 transition-opacity duration-200" data-bar="2"></span>
-      <span class="menu-bar block w-6 h-0.5 bg-stone-700 transition-transform duration-200" data-bar="3"></span>
+      <span class:list={['menu-bar block w-6 h-0.5 transition-transform duration-200', tone('bg-stone-700', 'bg-white')]} data-bar="1"></span>
+      <span class:list={['menu-bar block w-6 h-0.5 transition-opacity duration-200', tone('bg-stone-700', 'bg-white')]} data-bar="2"></span>
+      <span class:list={['menu-bar block w-6 h-0.5 transition-transform duration-200', tone('bg-stone-700', 'bg-white')]} data-bar="3"></span>
     </button>
   </div>
 
   <nav
     id="mobile-menu"
     aria-label="Sections"
-    class="hidden md:hidden bg-white border-t border-stone-200 px-6 py-2 shadow-sm"
+    class:list={['hidden md:hidden border-t px-6 py-2 shadow-sm', tone('bg-white border-stone-200', 'bg-night-raised border-night-line')]}
   >
     <div class="flex flex-col">
       {links.map(l => (
         <a
           href={l.href}
-          data-sections={l.sections?.join(' ')}
-          class="mobile-nav-link nav-link flex items-center min-h-11 text-base font-medium text-stone-600 hover:text-brand transition-colors"
+          data-sections={home ? l.sections?.join(' ') : undefined}
+          aria-current={l.current ? 'page' : undefined}
+          class:list={['mobile-nav-link nav-link flex items-center min-h-11 text-base font-medium transition-colors', tone('text-stone-600 hover:text-brand', 'text-night-soft hover:text-zest')]}
         >
           {l.label}
         </a>
       ))}
       <a
-        href="#contact"
-        data-sections="contact"
-        class="mobile-nav-link nav-link flex items-center min-h-11 text-base font-medium text-stone-600 hover:text-brand transition-colors"
+        href={at('#contact')}
+        data-sections={home ? 'contact' : undefined}
+        class:list={['mobile-nav-link nav-link flex items-center min-h-11 text-base font-medium transition-colors', tone('text-stone-600 hover:text-brand', 'text-night-soft hover:text-zest')]}
       >
         Contact
       </a>
-      <div class="flex items-center gap-1 -ml-2.5 mt-1 pt-1 border-t border-stone-100">
+      <div class:list={['flex items-center gap-1 -ml-2.5 mt-1 pt-1 border-t', tone('border-stone-100', 'border-night-line')]}>
         {socials.map(s => (
           <a
             href={s.href}
             target="_blank"
             rel="noopener noreferrer"
-            class="flex items-center gap-2 px-2.5 min-h-11 text-sm font-medium text-stone-600 hover:text-brand transition-colors"
+            class:list={['flex items-center gap-2 px-2.5 min-h-11 text-sm font-medium transition-colors', tone('text-stone-600 hover:text-brand', 'text-night-soft hover:text-zest')]}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={s.path} /></svg>
             {s.label}
@@ -130,6 +149,10 @@ const socials = [
     text-decoration-thickness: 2px;
     text-underline-offset: 8px;
   }
+  [data-tone='dark'] .nav-link[aria-current]:not(.nav-cta) {
+    color: white;
+    text-decoration-color: theme('colors.zest.DEFAULT');
+  }
   .nav-cta[aria-current] { box-shadow: 0 0 0 3px theme('colors.brand.ring'); }
   #menu-btn[aria-expanded='true'] [data-bar='1'] { transform: translateY(8px) rotate(45deg); }
   #menu-btn[aria-expanded='true'] [data-bar='2'] { opacity: 0; }
@@ -141,9 +164,11 @@ const socials = [
   const btn    = document.getElementById('menu-btn')!;
   const menu   = document.getElementById('mobile-menu')!;
 
+  // Solid bar once the page scrolls: white on light pages, navy on dark ones
+  const scrolledBg = nav.dataset.tone === 'dark' ? 'bg-night/90' : 'bg-white/90';
   window.addEventListener('scroll', () => {
     const scrolled = window.scrollY > 20;
-    nav.classList.toggle('bg-white/90', scrolled);
+    nav.classList.toggle(scrolledBg, scrolled);
     nav.classList.toggle('backdrop-blur-sm', scrolled);
     nav.classList.toggle('shadow-sm', scrolled);
   }, { passive: true });

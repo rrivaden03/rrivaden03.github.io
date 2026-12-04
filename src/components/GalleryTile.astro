@@ -18,7 +18,7 @@ const { photo, index, sizes, widths = [400, 700, 1000], eager = false } = Astro.
 ---
 <button
   type="button"
-  class="photo group relative block w-full rounded-xl overflow-hidden bg-stone-200 cursor-zoom-in text-left"
+  class="photo group relative block w-full rounded-xl overflow-hidden bg-night-raised cursor-zoom-in text-left"
   data-index={index}
 >
   <span class="sr-only">Open photo: </span>
@@ -33,7 +33,7 @@ const { photo, index, sizes, widths = [400, 700, 1000], eager = false } = Astro.
     class="w-full h-auto block transition-transform duration-500 group-hover:scale-[1.03]"
   />
   <span aria-hidden="true" class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-night/80 to-transparent pointer-events-none"></span>
-  <span class="absolute inset-x-0 bottom-0 p-3 font-body text-xs text-white leading-relaxed">{photo.caption}</span>
+  <span class="absolute inset-x-0 bottom-0 p-3 font-body text-xs text-white leading-snug line-clamp-2">{photo.caption}</span>
 </button>
 
 <style>

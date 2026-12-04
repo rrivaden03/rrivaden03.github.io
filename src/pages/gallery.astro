@@ -2,6 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 import { getImage } from 'astro:assets';
 import GalleryTile from '../components/GalleryTile.astro';
+import Nav from '../components/Nav.astro';
+import TextLink from '../components/ui/TextLink.astro';
 import Flag from '../components/ui/Flag.astro';
 import { site } from '../data/content';
 import { galleryImage } from '../data/galleryImages';
@@ -48,35 +50,18 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
   ogImageAlt="Aryna Sabalenka mid-swing on the grass court at the Berlin Open"
 >
 
-  <a
-    href="#photos"
-    class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:px-5 focus:py-2.5 focus:bg-brand focus:text-white focus:rounded-full focus:font-body focus:text-sm"
-  >
-    Skip to photos
-  </a>
+  <Nav page="gallery" />
 
-  <!-- Nav -->
-  <nav aria-label="Site" class="fixed top-0 left-0 right-0 z-50 bg-stone-50/80 backdrop-blur-md border-b border-stone-200/60">
-    <div class="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
-      <a href="/" class="font-display font-bold text-xl text-stone-900 tracking-tight inline-flex items-center min-h-11" aria-label="Romina Rivadeneira, home">
-        RR<span class="text-zest">.</span>
-      </a>
-      <a href="/#hobbies" class="font-body text-sm text-stone-600 hover:text-stone-900 transition-colors inline-flex items-center gap-1.5 min-h-11 -mr-2 px-2">
-        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
-        Back
-      </a>
-    </div>
-  </nav>
-
-  <main class="pt-28 pb-24 px-6 bg-stone-50 min-h-screen">
+  <!-- The site's night band, page-wide: photos read richer on navy, as in Off the Clock -->
+  <main data-tone="dark" class="pt-28 pb-16 px-6 bg-night min-h-screen">
     <div class="max-w-6xl mx-auto">
 
       <!-- Header: title and intro beside the lead photo on wide screens, stacked on phones -->
       <div class="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-8 lg:gap-12 items-end">
         <div class="lg:pb-2">
-          <h1 class="font-display text-4xl md:text-5xl font-bold text-stone-900 mb-2">Through the Lens</h1>
-          <span aria-hidden="true" class="block h-1 w-14 bg-brand rounded-full mb-4"></span>
-          <p class="font-body text-stone-600 text-base max-w-md">
+          <h1 class="font-display text-4xl md:text-5xl font-bold text-white mb-2">Through the Lens</h1>
+          <span aria-hidden="true" class="block h-1 w-14 bg-zest rounded-full mb-4"></span>
+          <p class="font-body text-night-soft text-base max-w-md">
             Christmas markets, grass courts, coastal sunsets, and dogs that didn't ask to be famous. Germany mostly, Ireland always, Austria whenever possible.
           </p>
         </div>
@@ -94,10 +79,10 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
       <!-- One section per country; photos run left to right in rows of equal height -->
       {groups.map(group => (
         <section aria-labelledby={`g-${group.code}`} class="mt-16 md:mt-20">
-          <h2 id={`g-${group.code}`} class="flex items-center gap-3 font-display text-2xl md:text-3xl font-bold text-stone-900 mb-5 md:mb-6">
-            <Flag code={group.code} class="w-7 h-[1.15rem]" />
+          <h2 id={`g-${group.code}`} class="flex items-center gap-3 font-display text-2xl md:text-3xl font-bold text-white mb-5 md:mb-6">
+            <Flag code={group.code} class="w-7 h-[1.15rem] ring-white/20" />
             {group.name}
-            <span class="font-body text-sm font-normal text-stone-500">{group.photos.length} photos</span>
+            <span class="font-body text-sm font-normal text-night-muted">{group.photos.length} photos</span>
           </h2>
           <ul class="rows" role="list">
             {group.photos.map(photo => (
@@ -114,34 +99,48 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
         </section>
       ))}
 
+      <!-- Closing band: the way back, instead of a dead end -->
+      <footer class="mt-20 md:mt-28 pt-10 border-t border-night-line flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-8">
+        <p class="font-display text-xl md:text-2xl font-bold text-white">More whenever I've been somewhere new.</p>
+        <div class="flex flex-wrap gap-x-8">
+          <TextLink href="/#hobbies" tone="dark">Back to Off the Clock</TextLink>
+          <TextLink href="/#contact" tone="dark">Get in touch</TextLink>
+        </div>
+      </footer>
+
     </div>
   </main>
 
   <!-- Lightbox: native modal dialog keeps focus inside and closes on Escape -->
   <dialog id="lightbox" aria-labelledby="lb-caption" class="lightbox">
     <div class="lb-stage">
-      <figure class="flex flex-col items-center gap-3 max-w-5xl w-full m-0">
-        <img id="lb-img" alt="" sizes="100vw" class="lb-img max-h-[78vh] w-auto max-w-full rounded-lg object-contain shadow-2xl transition-opacity duration-200" />
-        <figcaption class="flex items-baseline gap-3 font-body text-sm text-stone-300">
-          <span id="lb-count" class="tabular-nums text-stone-400"></span>
+      <figure class="flex flex-col items-center gap-3 w-full m-0">
+        <img id="lb-img" alt="" sizes="100vw" class="lb-img w-auto max-w-full rounded-lg object-contain shadow-2xl transition-opacity duration-200" />
+        <figcaption class="flex items-baseline gap-3 font-body text-sm text-night-soft text-center px-14 md:px-0">
+          <span id="lb-count" class="tabular-nums text-night-muted shrink-0"></span>
           <span id="lb-caption"></span>
         </figcaption>
       </figure>
       <!-- Announces "4 of 20, Eisbach Wave, Munich" when the photo changes -->
       <p id="lb-status" class="sr-only" aria-live="polite"></p>
     </div>
-    <button id="lb-close" type="button" aria-label="Close photo" class="lb-btn absolute top-3 right-3 p-3">
-      <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    <button id="lb-close" type="button" aria-label="Close photo" class="lb-btn absolute top-3 right-3">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
     </button>
-    <button id="lb-prev" type="button" aria-label="Previous photo" class="lb-btn absolute left-1 md:left-4 top-1/2 -translate-y-1/2 p-4">
-      <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    <button id="lb-prev" type="button" aria-label="Previous photo" class="lb-btn lb-side absolute left-3 md:left-5">
+      <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
     </button>
-    <button id="lb-next" type="button" aria-label="Next photo" class="lb-btn absolute right-1 md:right-4 top-1/2 -translate-y-1/2 p-4">
-      <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+    <button id="lb-next" type="button" aria-label="Next photo" class="lb-btn lb-side absolute right-3 md:right-5">
+      <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
     </button>
   </dialog>
 
 </Layout>
+
+<style is:global>
+  html:has(main[data-tone='dark']), html:has(main[data-tone='dark']) body { background: theme('colors.night.DEFAULT'); }
+  ::selection { background: theme('colors.zest.DEFAULT'); color: theme('colors.night.DEFAULT'); }
+</style>
 
 <style>
   /* Justified rows: every photo in a row shares one height and keeps its own shape (no cropping).
@@ -183,11 +182,11 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
     margin: 0;
     padding: 0;
     border: 0;
-    background: rgb(12 10 9 / 0.95); /* stone-950 */
+    background: rgb(13 26 58 / 0.97); /* night */
     color: white;
   }
   .lightbox::backdrop {
-    background: rgb(12 10 9 / 0.6);
+    background: rgb(13 26 58 / 0.6);
   }
   .lb-stage {
     width: 100%;
@@ -195,20 +194,42 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 1rem;
+    /* Phones: room at the bottom for the prev/next buttons, within thumb reach */
+    padding: 4rem 0.75rem 6rem;
   }
   @media (min-width: 768px) {
-    .lb-stage { padding: 2rem 5rem; }
+    .lb-stage { padding: 2.5rem 6rem; }
   }
+  /* Round navy backing keeps the controls visible over bright skies */
   .lb-btn {
-    color: rgb(255 255 255 / 0.7);
-    transition: color 150ms;
+    width: 3rem;
+    height: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    color: theme('colors.night.soft');
+    background: rgb(22 38 79 / 0.75); /* night-raised */
+    transition: color 150ms, background-color 150ms;
   }
   .lb-btn:hover {
     color: white;
+    background: theme('colors.night.line');
+  }
+  .lb-side {
+    bottom: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .lb-side { bottom: auto; top: 50%; transform: translateY(-50%); }
   }
   .lightbox :focus-visible {
     outline-color: theme('colors.zest.DEFAULT');
+  }
+  .lb-img {
+    max-height: calc(100dvh - 10rem);
+  }
+  @media (min-width: 768px) {
+    .lb-img { max-height: calc(100dvh - 8rem); }
   }
   .lb-img[aria-busy='true'] {
     opacity: 0.55;
