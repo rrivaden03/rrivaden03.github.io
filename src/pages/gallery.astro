@@ -39,6 +39,7 @@ const lightboxPhotos = await Promise.all(ordered.map(async photo => {
     srcset: `${medium.src} 1000w, ${large.src} 1800w`,
     alt: photo.alt,
     caption: photo.caption,
+    note: photo.note ?? '',
   };
 }));
 const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court.jpg'), width: 1200, format: 'jpg' })).src;
@@ -59,7 +60,7 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
       <!-- Header: title and intro beside the lead photo on wide screens, stacked on phones -->
       <div class="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-8 lg:gap-12 items-end">
         <div class="lg:pb-2">
-          <h1 class="font-display text-4xl md:text-5xl font-bold text-white mb-2">Through the Lens</h1>
+          <h1 class="font-display text-4xl md:text-5xl font-bold text-white mb-2">Places I've Stood</h1>
           <span aria-hidden="true" class="block h-1 w-14 bg-zest rounded-full mb-4"></span>
           <p class="font-body text-night-soft text-base max-w-md">
             Christmas markets, grass courts, coastal sunsets, and dogs that didn't ask to be famous. Germany mostly, Ireland always, Austria whenever possible.
@@ -120,6 +121,8 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
           <span id="lb-count" class="tabular-nums text-night-muted shrink-0"></span>
           <span id="lb-caption"></span>
         </figcaption>
+        <!-- Optional one-liner per photo (`note` in content.ts); hidden when empty -->
+        <p id="lb-note" class="font-body text-sm italic text-night-muted text-center max-w-prose px-14 md:px-0 -mt-1" hidden></p>
       </figure>
       <!-- Announces "4 of 20, Eisbach Wave, Munich" when the photo changes -->
       <p id="lb-status" class="sr-only" aria-live="polite"></p>
@@ -241,6 +244,7 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
   const lbImg    = document.getElementById('lb-img');
   const lbCap    = document.getElementById('lb-caption');
   const lbCount  = document.getElementById('lb-count');
+  const lbNote   = document.getElementById('lb-note');
   const lbStatus = document.getElementById('lb-status');
   const tiles    = [...document.querySelectorAll('.photo')];
   const total    = photos.length;
@@ -268,8 +272,10 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
     lbImg.src = p.src;
     lbImg.alt = p.alt;
     lbCap.textContent = p.caption;
+    lbNote.textContent = p.note;
+    lbNote.hidden = !p.note;
     lbCount.textContent = `${current + 1} / ${total}`;
-    lbStatus.textContent = `${current + 1} of ${total}, ${p.caption}`;
+    lbStatus.textContent = `${current + 1} of ${total}, ${p.caption}${p.note ? `. ${p.note}` : ''}`;
     lbImg.removeAttribute('aria-busy');
     preload(current + 1);
     preload(current - 1);

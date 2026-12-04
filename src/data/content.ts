@@ -131,6 +131,8 @@ export const site = {
 
   // Shown in this order on /gallery, grouped by `country` (de, ie, at).
   // `lead` is the big photo at the top, `wide` gives a panorama its own row, `teaser` marks the three on the home page.
+  // `note` (optional): one line in your own words, shown under the caption when the photo is open, e.g.
+  //   note: 'One short line about the moment.'
   gallery: [
     // Germany, mostly
     { country: 'de', src: '/gallery/grass-tennis-court.jpg',        alt: 'Aryna Sabalenka mid-swing on the grass court at the Berlin Open 2025, packed stands and blue summer sky behind her', caption: 'Berlin Open (WTA), Berlin', portrait: false, width: 1800, height: 1350, lead: true },
