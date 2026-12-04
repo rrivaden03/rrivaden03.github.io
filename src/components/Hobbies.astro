@@ -203,7 +203,7 @@ const starsEmpty = watching.rating === null ? 0 : 5 - starsFull - (starsHalf ? 1
             <SubLabel as="p" tone="dark" class="mb-2">{feed ? 'Last Watched' : 'Recently Watched'}</SubLabel>
             <p class="font-display font-bold text-white text-base leading-snug">
               {watching.url
-                ? <a href={watching.url} target="_blank" rel="noopener noreferrer" class="underline decoration-night-line underline-offset-4 hover:text-zest hover:decoration-zest transition-colors">{watching.title}<span class="sr-only"> on Letterboxd (opens in a new tab)</span></a>
+                ? <a href={watching.url} target="_blank" rel="noopener noreferrer" class="inline-block py-3 -my-3 underline decoration-night-muted underline-offset-4 hover:text-zest hover:decoration-zest transition-colors">{watching.title}<span class="sr-only"> on Letterboxd (opens in a new tab)</span></a>
                 : watching.title}
             </p>
             <p class="font-body text-night-muted text-sm tabular-nums">
