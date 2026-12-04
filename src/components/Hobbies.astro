@@ -65,32 +65,29 @@ const watching = feed
          is said once here, in Season Highlights, which comes from now.ts and resets with the season. -->
     <div class="reveal">
       <SubLabel tone="dark" class="mb-6">Tennis</SubLabel>
+      <!-- Split like the Reading card: the season record on the left, status and highlights on the right.
+           The record is one plain line, not a row of giant numerals: it's a hobby, not a KPI. -->
       <Card tone="dark">
-        <div class="flex flex-wrap items-start justify-between gap-3 mb-8">
-          <div>
-            <SubLabel as="p" tone="dark">{site.tennisCard.club}</SubLabel>
-            {tennis.blurb && <p class="font-body text-sm text-night-soft mt-1">{tennis.blurb}</p>}
-          </div>
-          <Tag variant="zest" tone="dark">{tennisYear} season</Tag>
-        </div>
-
-        <div class="grid lg:grid-cols-2 lg:items-center gap-8 lg:gap-0">
-          <div class="flex justify-around text-center tabular-nums lg:pr-8">
-            <div>
-              <p class="font-display font-bold text-white leading-none mb-2" style="font-size: clamp(2.8rem, 7vw, 4.5rem);">{site.tennisCard.wins}</p>
-              <SubLabel as="p" tone="dark">Wins</SubLabel>
+        <div class="grid lg:grid-cols-2 gap-6 lg:gap-0">
+          <div class="lg:pr-8">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <SubLabel as="p" tone="dark">{site.tennisCard.club}</SubLabel>
+                {tennis.blurb && <p class="font-body text-sm text-night-soft mt-1">{tennis.blurb}</p>}
+              </div>
+              <Tag variant="zest" tone="dark">{tennisYear} season</Tag>
             </div>
-            <div>
-              <p class="font-display font-bold text-white leading-none mb-2" style="font-size: clamp(2.8rem, 7vw, 4.5rem);">{site.tennisCard.losses}</p>
-              <SubLabel as="p" tone="dark">Losses</SubLabel>
-            </div>
-            <div>
-              <p class="font-display font-bold text-white leading-none mb-2" style="font-size: clamp(2.8rem, 7vw, 4.5rem);">{winRate}</p>
-              <SubLabel as="p" tone="dark">Win Rate</SubLabel>
-            </div>
+            {played > 0 && (
+              <>
+                <p class="mt-6 font-display font-bold text-white text-3xl leading-none tabular-nums">
+                  {site.tennisCard.wins} <span class="font-body font-medium text-base text-night-soft">wins</span><span aria-hidden="true" class="mx-2 text-night-muted">·</span>{site.tennisCard.losses} <span class="font-body font-medium text-base text-night-soft">losses</span>
+                </p>
+                <p class="mt-2 font-body text-sm text-night-muted">{winRate} of matches won</p>
+              </>
+            )}
           </div>
 
-          <div class="border-t border-night-line pt-5 lg:border-t-0 lg:pt-0 lg:border-l lg:pl-8 space-y-5">
+          <div class="border-t border-night-line pt-6 lg:border-t-0 lg:pt-0 lg:border-l lg:pl-8 space-y-5">
             <div>
               <SubLabel as="p" tone="dark" class="mb-2">Status</SubLabel>
               <p class="font-body text-night-soft text-sm">{site.tennisCard.status}</p>
@@ -162,7 +159,8 @@ const watching = feed
 
             <SubLabel as="p" tone="dark" class="mb-2">Currently</SubLabel>
             <p class="font-display font-bold text-white text-base leading-snug">{site.now.reading.title}</p>
-            <p class="font-body text-night-muted text-sm">{site.now.reading.author} · {site.now.reading.genre}</p>
+            <!-- The genre isn't repeated here: it's already in the genre list on the right -->
+            <p class="font-body text-night-muted text-sm">{site.now.reading.author}</p>
             {site.now.reading.take && <p class="font-body text-night-soft text-sm mt-2 italic">{site.now.reading.take}</p>}
           </div>
 
@@ -178,9 +176,9 @@ const watching = feed
               <p class="mt-1.5 font-body text-xs text-night-muted">Updated <time datetime={reading.progress!.updated}>{fmtDate(reading.progress!.updated)}</time></p>
             </div>
 
-            <div class="flex flex-wrap gap-2 mt-5">
-              {genres.map((g: string) => <Tag tone="dark">{g}</Tag>)}
-            </div>
+            <ul role="list" aria-label="Genres I read" class="flex flex-wrap gap-2 mt-5">
+              {genres.map((g: string) => <li><Tag tone="dark">{g}</Tag></li>)}
+            </ul>
 
             <TextLink href={site.social.goodreads} tone="dark" external class="mt-auto pt-4 self-start">Goodreads profile</TextLink>
           </div>
