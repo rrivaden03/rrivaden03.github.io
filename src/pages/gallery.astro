@@ -26,8 +26,9 @@ const ratioOf = (p: { width: number; height: number }) => +(p.width / p.height).
 // (phones: landscapes full width, portraits in pairs; larger screens: about the row height times the shape)
 const sizesOf = (p: { width: number; height: number; wide?: boolean; portrait?: boolean }) => {
   const ar = ratioOf(p);
-  if (p.wide) return `(min-width: 1152px) ${Math.min(1152, Math.round(ar * 280 * 2.2))}px, (min-width: 640px) ${Math.min(100, Math.round(ar * 220 * 2.2 / 7.7))}vw, 100vw`;
-  return `(min-width: 1024px) ${Math.round(ar * 280 * 1.45)}px, (min-width: 640px) ${Math.round(ar * 220 * 1.3)}px, ${p.portrait ? 50 : 100}vw`;
+  if (p.wide && ar < 2) return '(min-width: 640px) 640px, calc(100vw - 3rem)';   // featured photo, capped below the lead
+  if (p.wide) return '(min-width: 1152px) 1152px, (min-width: 640px) calc(100vw - 3rem), calc(100vw - 3rem)';
+  return `(min-width: 1024px) ${Math.round(ar * 280 * 1.2)}px, (min-width: 640px) ${Math.round(ar * 220 * 1.3)}px, ${p.portrait ? 'calc(50vw - 1.875rem)' : 'calc(100vw - 3rem)'}`;
 };
 
 // Each photo's link name, from its file: /gallery#berlin-staatsoper-dog
@@ -37,16 +38,16 @@ const slugOf = (src: string) => src.split('/').pop()!.replace(/\.[^.]+$/, '');
 const lightboxPhotos = await Promise.all(ordered.map(async photo => {
   const asset = galleryImage(photo.src);
   // Astro never upscales, so describe each file by its real width (portraits top out at 1350px)
-  const mw = Math.min(1000, asset.width);
-  const lw = Math.min(1800, asset.width);
-  const [medium, large] = await Promise.all([
-    getImage({ src: asset, width: mw, format: 'webp', quality: 80 }),
-    getImage({ src: asset, width: lw, format: 'webp', quality: 80 }),
-  ]);
+  const widths = [...new Set([1000, 1400, 1800].map(w => Math.min(w, asset.width)))];
+  const files = await Promise.all(widths.map(width => getImage({ src: asset, width, format: 'webp', quality: 80 })));
+  const ar = ratioOf(photo);
   return {
     slug: slugOf(photo.src),
-    src: large.src,
-    srcset: `${medium.src} ${mw}w, ${large.src} ${lw}w`,
+    ratio: ar,
+    src: files[files.length - 1].src,
+    srcset: files.map((f, i) => `${f.src} ${widths[i]}w`).join(', '),
+    // Shown size: limited by the screen width or by its height times the photo's shape, whichever is smaller
+    sizes: `(min-width: 768px) min(calc(100vw - 12rem), calc((100vh - 8rem) * ${ar})), min(calc(100vw - 1.5rem), calc((100vh - 10rem) * ${ar}))`,
     alt: photo.alt,
     caption: photo.caption,
     note: photo.note ?? '',
@@ -81,7 +82,7 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
             photo={lead}
             index={0}
             eager
-            widths={[700, 1000, 1400]}
+            widths={[400, 700, 1000, 1400]}
             sizes="(min-width: 1152px) 760px, (min-width: 1024px) 66vw, 100vw"
           />
         </div>
@@ -93,16 +94,15 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
           <h2 id={`g-${group.code}`} class="flex items-center gap-3 font-display text-2xl md:text-3xl font-bold text-white mb-5 md:mb-6">
             <Flag code={group.code} class="w-7 h-[1.15rem] ring-white/20" />
             {group.name}
-            <span class="font-body text-sm font-normal text-night-muted">{group.photos.length} photos</span>
           </h2>
           <ul class="rows" role="list">
             {group.photos.map(photo => (
-              <li class:list={[{ wide: photo.wide, portrait: photo.portrait }]} style={`--ar: ${ratioOf(photo)}`}>
+              <li class:list={[{ wide: photo.wide, feature: photo.wide && ratioOf(photo) < 2, portrait: photo.portrait }]} style={`--ar: ${ratioOf(photo)}`}>
                 <GalleryTile
                   photo={photo}
                   index={ordered.indexOf(photo)}
                   sizes={sizesOf(photo)}
-                  widths={photo.wide ? [700, 1200, 1800] : [300, 400, 700, 1000]}
+                  widths={photo.wide ? [400, 700, 1200, 1800] : [300, 400, 500, 700, 1000]}
                 />
               </li>
             ))}
@@ -114,7 +114,7 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
       <footer class="mt-20 md:mt-28 pt-10 border-t border-night-line flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-8">
         <p class="font-display text-xl md:text-2xl font-bold text-white">More whenever I've been somewhere new.</p>
         <div class="flex flex-wrap gap-x-8">
-          <TextLink href="/#hobbies" tone="dark">Back to the homepage</TextLink>
+          <TextLink href="/" tone="dark">Back to the homepage</TextLink>
           <TextLink href="/#contact" tone="dark">Get in touch</TextLink>
         </div>
       </footer>
@@ -126,11 +126,16 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
   <dialog id="lightbox" aria-labelledby="lb-caption" class="lightbox">
     <div class="lb-stage">
       <figure class="flex flex-col items-center gap-3 w-full m-0">
-        <img id="lb-img" alt="" sizes="100vw" class="lb-img w-auto max-w-full rounded-lg object-contain shadow-2xl transition-opacity duration-200" />
-        <figcaption class="flex items-baseline gap-3 font-body text-sm text-night-soft text-center px-14 md:px-0">
-          <span id="lb-count" class="tabular-nums text-night-muted shrink-0"></span>
-          <span id="lb-caption"></span>
-          <button id="lb-share" type="button" class="lb-share shrink-0 text-night-muted hover:text-white underline underline-offset-4 decoration-night-line hover:decoration-zest transition-colors">Copy link</button>
+        <!-- Scrolls sideways for panoramas on phones -->
+        <div id="lb-scroll" class="lb-scroll">
+          <img id="lb-img" alt="" class="lb-img w-auto max-w-full rounded-lg object-contain shadow-2xl transition-opacity duration-200" />
+        </div>
+        <p id="lb-loading" class="font-body text-sm text-night-muted" hidden>Loading photo…</p>
+        <!-- Phones: caption on its own line, counter and share below; one row from sm up -->
+        <figcaption class="flex flex-wrap items-center justify-center gap-x-4 font-body text-sm text-night-soft text-center">
+          <span id="lb-caption" class="basis-full sm:basis-auto sm:order-2"></span>
+          <span id="lb-count" class="tabular-nums text-night-muted sm:order-1"></span>
+          <button id="lb-share" type="button" class="sm:order-3 inline-flex items-center min-h-11 px-2 -mx-2 text-night-muted hover:text-white underline underline-offset-4 decoration-night-line hover:decoration-zest transition-colors">Copy link</button>
         </figcaption>
         <!-- Optional one-liner per photo (`note` in content.ts); hidden when empty -->
         <p id="lb-note" class="font-body text-sm italic text-night-muted text-center max-w-prose px-14 md:px-0 -mt-1" hidden></p>
@@ -138,7 +143,7 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
       <!-- Announces "4 of 20, Eisbach Wave, Munich" when the photo changes -->
       <p id="lb-status" class="sr-only" aria-live="polite"></p>
     </div>
-    <button id="lb-close" type="button" aria-label="Close photo" class="lb-btn absolute top-3 right-3">
+    <button id="lb-close" type="button" aria-label="Close photo" autofocus class="lb-btn absolute top-3 right-3">
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
     </button>
     <button id="lb-prev" type="button" aria-label="Previous photo" class="lb-btn lb-side absolute left-3 md:left-5">
@@ -184,11 +189,13 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
     .rows { --h: 220px; gap: 1rem; }
     .rows > li {
       flex: var(--ar) 1 calc(var(--ar) * var(--h));
-      /* Rows stretch to fill the width; a short last row stops at 1.5x and sits centred */
-      max-width: calc(var(--ar) * var(--h) * 1.5);
+      /* Rows stretch to the page edges; a lone leftover photo stops at 2x and sits centred */
+      max-width: calc(var(--ar) * var(--h) * 2);
     }
-    /* `wide` photos get a row of their own: panoramas run edge to edge, others become a centred feature */
-    .rows > li.wide { flex-basis: 100%; max-width: calc(var(--ar) * var(--h) * 2.2); }
+    /* `wide` photos get a row of their own: panoramas run edge to edge... */
+    .rows > li.wide { flex-basis: 100%; max-width: none; }
+    /* ...and a featured normal photo is centred, kept smaller than the lead */
+    .rows > li.wide.feature { max-width: 40rem; }
   }
   @media (min-width: 1024px) {
     .rows { --h: 280px; }
@@ -254,6 +261,26 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
   @media (min-width: 768px) {
     .lb-img { max-height: calc(100dvh - 8rem); }
   }
+  .lb-scroll {
+    max-width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+  /* Phones: a panorama shows tall enough to see, and scrolls sideways */
+  @media (max-width: 767px) {
+    .lb-scroll.pano {
+      justify-content: flex-start;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+      scrollbar-color: theme('colors.night.line') transparent;
+    }
+    .lb-scroll.pano .lb-img {
+      max-width: none;
+      height: min(55dvh, calc(100dvh - 12rem));
+      max-height: none;
+    }
+  }
   .lb-img[aria-busy='true'] {
     opacity: 0.55;
   }
@@ -266,6 +293,9 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
   const lbCount  = document.getElementById('lb-count');
   const lbNote   = document.getElementById('lb-note');
   const lbStatus = document.getElementById('lb-status');
+  const lbScroll = document.getElementById('lb-scroll');
+  const lbLoad   = document.getElementById('lb-loading');
+  const isPanoPhone = p => p.ratio >= 2 && matchMedia('(max-width: 767px)').matches;
   const tiles    = [...document.querySelectorAll('.photo')];
   const total    = photos.length;
   let current    = -1;
@@ -274,7 +304,7 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
   let loadToken  = 0;
 
   const indexOfSlug = slug => photos.findIndex(p => p.slug === slug);
-  const preload = i => { const p = photos[(i + total) % total]; const im = new Image(); im.sizes = '100vw'; im.srcset = p.srcset; };
+  const preload = i => { const p = photos[(i + total) % total]; const im = new Image(); im.sizes = p.sizes; im.srcset = p.srcset; };
 
   // Caption, counter and the tile's thumbnail appear at once; the full-size photo replaces the thumbnail once decoded
   async function show(i) {
@@ -287,20 +317,29 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
     lbCount.textContent = `${current + 1} / ${total}`;
     lbStatus.textContent = `${current + 1} of ${total}, ${p.caption}${p.note ? `. ${p.note}` : ''}`;
     lbImg.alt = p.alt;
+    // Stand-in while the full photo loads: its tile, else the previous photo dimmed, else a short message
     const thumb = tiles[current]?.querySelector('img');
-    lbImg.removeAttribute('srcset');
-    if (thumb?.currentSrc && thumb.complete && thumb.naturalWidth) lbImg.src = thumb.currentSrc;
-    else lbImg.removeAttribute('src');
+    if (thumb?.currentSrc && thumb.complete && thumb.naturalWidth) {
+      lbImg.removeAttribute('srcset');
+      lbImg.src = thumb.currentSrc;
+    }
     lbImg.setAttribute('aria-busy', 'true');
+    lbLoad.hidden = !!lbImg.getAttribute('src');
+    lbImg.hidden = !lbImg.getAttribute('src');
+    lbScroll.classList.toggle('pano', isPanoPhone(p));
     const next = new Image();
-    next.sizes = '100vw';
+    next.sizes = p.sizes;
     next.srcset = p.srcset;
     next.src = p.src;
     try { await next.decode(); } catch { /* still show it; the browser may render what it has */ }
     if (token !== loadToken) return;   // a newer step won
+    lbImg.sizes = p.sizes;
     lbImg.srcset = p.srcset;
     lbImg.src = p.src;
+    lbImg.hidden = false;
+    lbLoad.hidden = true;
     lbImg.removeAttribute('aria-busy');
+    if (isPanoPhone(p)) lbScroll.scrollLeft = (lbScroll.scrollWidth - lbScroll.clientWidth) / 2;
     preload(current + 1);
     preload(current - 1);
   }
@@ -388,27 +427,40 @@ const ogImage = (await getImage({ src: galleryImage('/gallery/grass-tennis-court
 
   // Copy link (or the share sheet on phones) for the open photo
   const share = document.getElementById('lb-share');
+  const canShare = !!navigator.share && matchMedia('(pointer: coarse)').matches;
+  const shareLabel = canShare ? 'Share' : 'Copy link';
+  share.textContent = shareLabel;
   share.addEventListener('click', async () => {
     const url = location.href;
     try {
-      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      if (canShare) {
         await navigator.share({ title: photos[current].caption, url });
         return;
       }
       await navigator.clipboard.writeText(url);
       share.textContent = 'Link copied';
       lbStatus.textContent = 'Link copied';
-    } catch {
-      share.textContent = 'Copy failed';
+    } catch (err) {
+      if (err?.name === 'AbortError') return;   // share sheet dismissed
+      share.textContent = "Couldn't copy: the link is in the address bar";
     }
-    setTimeout(() => { share.textContent = 'Copy link'; }, 2000);
+    setTimeout(() => { share.textContent = shareLabel; }, 2500);
   });
 
   // Swipe between photos
-  let touchStartX = 0;
-  lb.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+  // Ignored: pinches, zoomed-in views, mostly-vertical drags, and drags that pan a panorama
+  let touchStart = null;
+  lb.addEventListener('touchstart', e => {
+    const zoomed = (window.visualViewport?.scale ?? 1) > 1.01;
+    const panning = e.target.closest('.lb-scroll.pano');
+    touchStart = e.touches.length === 1 && !zoomed && !panning ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  }, { passive: true });
+  lb.addEventListener('touchmove', e => { if (e.touches.length > 1) touchStart = null; }, { passive: true });
   lb.addEventListener('touchend', e => {
-    const dx = e.changedTouches[0].clientX - touchStartX;
-    if (Math.abs(dx) > 50) step(dx > 0 ? -1 : 1);
+    if (!touchStart) return;
+    const dx = e.changedTouches[0].clientX - touchStart.x;
+    const dy = e.changedTouches[0].clientY - touchStart.y;
+    touchStart = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx > 0 ? -1 : 1);
   });
 </script>
