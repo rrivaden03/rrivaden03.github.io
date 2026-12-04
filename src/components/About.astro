@@ -22,8 +22,6 @@ import Flag from './ui/Flag.astro';
       </div>
 
       <div class="reveal mt-8 flex flex-wrap gap-2">
-        <Tag size="md"><Flag code="ve" /> Venezuelan</Tag>
-        <Tag size="md"><Flag code="ie" /> Based in Ireland</Tag>
         <Tag size="md" variant="brand">IoT & Firmware</Tag>
         <Tag size="md" variant="brand">AWS Cloud</Tag>
         <Tag size="md">Native Spanish</Tag>
@@ -58,51 +56,79 @@ import Flag from './ui/Flag.astro';
 
   </div>
 
-  <!-- Life journey -->
-  <div class="reveal mt-16 pt-12 border-t border-stone-200">
-    <SubLabel class="mb-3">Journey</SubLabel>
-    <p class="font-body text-sm text-stone-500 italic mb-10">{site.journey.tagline}</p>
+  <!-- Journey: closes the About section and owns the backstory.
+       One ordered list for every width: a vertical rail on phones and tablets, four columns from lg.
+       Connectors belong to the stop they leave from and are styled by how the next stop was reached:
+       a dashed arc for an ocean crossing (the "two suitcases"), a plain line for the road. -->
+  <div class="reveal mt-16 pt-12 border-t border-stone-200 grid md:grid-cols-[10rem_1fr] gap-6 md:gap-10">
+    <SubLabel class="md:pt-1 leading-relaxed">Journey</SubLabel>
 
-    <!-- Desktop horizontal timeline -->
-    <div class="hidden sm:grid grid-cols-4 relative">
-      <div class="absolute left-[18px] right-[calc(25%-18px)] top-[18px] h-px bg-stone-200 z-0"></div>
-      {site.journey.stops.map(stop => (
-        <div class="relative flex flex-col items-start pr-6">
-          <div class={`relative z-10 w-9 h-9 rounded-full flex items-center justify-center text-base mb-4 border-2 ${stop.current ? 'bg-brand border-brand ring-4 ring-brand-ring' : 'bg-white border-stone-200'}`}>
-            <Flag code={stop.flag} class="w-4 h-3" />
-          </div>
-          <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
-            <p class="font-display font-bold text-stone-900 text-sm">{stop.city}</p>
-            {stop.home && <Tag class="!py-0.5 !px-2">home</Tag>}
-            {stop.current && <Tag variant="zest" class="!py-0.5 !px-2">now</Tag>}
-          </div>
-          <p class="font-body text-xs text-stone-500 mb-3">{stop.country}{stop.years && <> · <span class="tabular-nums">{stop.years}</span></>}</p>
-          <p class="font-body text-sm text-stone-600 leading-relaxed">{stop.note}</p>
-        </div>
-      ))}
-    </div>
+    <div>
+      <p class="font-body text-base md:text-lg text-stone-600 leading-relaxed max-w-prose mb-10 lg:mb-12">{site.journey.tagline}</p>
 
-    <!-- Mobile vertical timeline -->
-    <div class="sm:hidden relative pl-8">
-      <div class="absolute left-[18px] top-0 bottom-0 w-px bg-stone-200"></div>
-      <div class="space-y-8">
-        {site.journey.stops.map(stop => (
-          <div class="relative flex gap-4">
-            <div class={`absolute -left-8 top-0.5 w-9 h-9 rounded-full flex items-center justify-center text-base shrink-0 border-2 ${stop.current ? 'bg-brand border-brand ring-4 ring-brand-ring' : 'bg-white border-stone-200'}`}>
-              <Flag code={stop.flag} class="w-4 h-3" />
-            </div>
-            <div class="pl-4">
-              <div class="flex items-center gap-1.5 mb-0.5">
-                <p class="font-display font-bold text-stone-900 text-sm">{stop.city}</p>
-                {stop.home && <Tag class="!py-0.5 !px-2">home</Tag>}
-                {stop.current && <Tag variant="zest" class="!py-0.5 !px-2">now</Tag>}
+      <ol class="space-y-10 lg:space-y-0 lg:grid lg:grid-cols-4">
+        {site.journey.stops.map((stop, i) => {
+          const next = site.journey.stops[i + 1];
+          const current = stop.to === 'now';
+          const crossing = next?.arrival === 'crossing';
+          return (
+            <li class="relative flex gap-5 lg:flex-col lg:gap-0 lg:pr-8" aria-current={current ? 'step' : undefined}>
+              {next && (
+                <>
+                  <!-- Phone/tablet: vertical connector, dot bottom to next dot top -->
+                  <span
+                    aria-hidden="true"
+                    class:list={[
+                      'lg:hidden absolute left-[17px] top-9 -bottom-10',
+                      crossing ? 'border-l-2 border-dashed border-brand/50' : 'w-0.5 bg-stone-300',
+                    ]}
+                  ></span>
+                  <!-- Desktop: horizontal connector to the next column's dot -->
+                  {crossing ? (
+                    <svg
+                      aria-hidden="true"
+                      class="hidden lg:block absolute left-9 right-0 -top-1.5 h-6 w-[calc(100%-2.25rem)] overflow-visible text-brand/60"
+                      viewBox="0 0 100 24"
+                      preserveAspectRatio="none"
+                    >
+                      <path d="M1 24 Q50 0 99 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5" vector-effect="non-scaling-stroke" />
+                    </svg>
+                  ) : (
+                    <span aria-hidden="true" class="hidden lg:block absolute left-9 right-0 top-[17px] h-0.5 bg-stone-300"></span>
+                  )}
+                </>
+              )}
+
+              <!-- Marker: the box stays 36px so every connector meets its centre; the current dot grows outward -->
+              <span aria-hidden="true" class="relative z-10 w-9 h-9 shrink-0">
+                <span class:list={[
+                  'absolute rounded-full flex items-center justify-center border-2',
+                  current ? '-inset-1 bg-brand border-brand ring-4 ring-brand-ring' : 'inset-0 bg-white border-stone-300',
+                ]}>
+                  <Flag code={stop.flag} class={current ? 'w-5 h-3.5' : 'w-4 h-3'} />
+                </span>
+              </span>
+
+              <div class="min-w-0 pt-0.5 lg:pt-0 lg:mt-6">
+                <h4 class:list={[
+                  'font-display font-bold text-xl lg:text-2xl leading-tight tracking-tight',
+                  current ? 'text-brand' : 'text-stone-900',
+                ]}>{stop.city}</h4>
+                <p class="mt-1 font-body text-sm text-stone-600">{stop.country}</p>
+                <p class="font-body text-sm font-semibold text-stone-800 tabular-nums whitespace-nowrap">
+                  {stop.from
+                    ? <><time datetime={stop.from}>{stop.from}</time> to {current ? 'now' : <time datetime={stop.to}>{stop.to}</time>}</>
+                    : <>Until <time datetime={stop.to}>{stop.to}</time></>}
+                </p>
+                <p class:list={[
+                  'mt-3 font-body leading-relaxed max-w-prose [text-wrap:pretty]',
+                  current ? 'text-base text-stone-800' : 'text-sm text-stone-600',
+                ]}>{stop.note}</p>
               </div>
-              <p class="font-body text-xs text-stone-500 mb-1">{stop.country}{stop.years && <> · <span class="tabular-nums">{stop.years}</span></>}</p>
-              <p class="font-body text-sm text-stone-600 leading-relaxed">{stop.note}</p>
-            </div>
-          </div>
-        ))}
-      </div>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   </div>
 </Section>

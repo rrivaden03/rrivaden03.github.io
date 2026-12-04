@@ -20,7 +20,7 @@ The specific story only Romina can tell: nine-plus years of firmware and IoT at 
 
 ## Operating Context
 
-- Home page sections: Hero (rotating roles), About, Skills, Experience (interactive timeline, replacing a PDF résumé), Projects, Hobbies, Journey, Contact.
+- Home page sections: Hero (rotating roles), About (closing with the Journey: Valencia → Ames → Knoxville → Dundalk, which owns the backstory), Skills, Experience (interactive timeline, replacing a PDF résumé), Projects, Hobbies, Contact.
 - Separate photography gallery page (`/gallery`) with a masonry grid and zoom-in viewing.
 - Content is edited by hand in `src/data/content.ts`; tennis stats and the reading progress get updated periodically.
 - Outbound links: GitHub, LinkedIn, Goodreads, Letterboxd, Tennis Ireland player profile.

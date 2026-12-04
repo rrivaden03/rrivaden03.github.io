@@ -26,7 +26,7 @@ export const site = {
   },
 
   about: [
-    "Hi! I'm Romina, originally from Venezuela. Left home for a Computer Engineering degree in Iowa — cold winters, good people — which turned out to be good practice. Currently living in Dundalk, Ireland, a move that made more sense than expected. Turns out the Irish and Venezuelans are the same craic, just in different languages. I build firmware and IoT software for connected pet products at PetSafe Brands — smart feeders, GPS collars, automatic litterboxes — the kind of things your pet uses but definitely doesn't appreciate.",
+    "Hi! I'm Romina, originally from Venezuela. Currently living in Dundalk, Ireland, a move that made more sense than expected. Turns out the Irish and Venezuelans are the same craic, just in different languages. I build firmware and IoT software for connected pet products at PetSafe Brands — smart feeders, GPS collars, automatic litterboxes — the kind of things your pet uses but definitely doesn't appreciate.",
     "When I'm not debugging firmware at odd hours, I'm chasing a better tennis backhand, hunting for the perfect shot to photograph, or lost somewhere in a good book or film.",
   ],
 
@@ -110,14 +110,16 @@ export const site = {
     ]},
   ],
 
-  // `years` is optional: a stop without it just shows the country.
+  // The Journey owns the backstory (the About paragraph stays in the present).
+  // `from` is optional: a stop without it reads "Until <to>". `to: 'now'` marks the current stop.
+  // `arrival` is how you got there: 'crossing' (an ocean between) draws an arc, 'road' a straight line.
   journey: {
     tagline: "Left home with two suitcases. This is where they've been.",
     stops: [
-      { city: 'Valencia', country: 'Venezuela', flag: 've' as const, years: 'until 2011', note: 'Home. The reference point for everywhere else.', home: true },
-      { city: 'Ames', country: 'Iowa, USA', flag: 'us' as const, years: '2011 – 2017', note: 'Cold winters, a Computer Engineering degree, and the first real taste of far from home.' },
-      { city: 'Knoxville', country: 'Tennessee, USA', flag: 'us' as const, years: '2017 – 2020', note: 'First job. First IoT product. The company liked it enough to bring me to Europe.' },
-      { city: 'Dundalk', country: 'Ireland', flag: 'ie' as const, years: '2020 – now', note: "Didn't see this coming. Now it's home.", current: true },
+      { city: 'Valencia', country: 'Venezuela', flag: 've' as const, to: '2011', note: 'Home. The reference point for everywhere else.' },
+      { city: 'Ames', country: 'Iowa, USA', flag: 'us' as const, from: '2011', to: '2017', arrival: 'crossing' as const, note: 'Cold winters, a Computer Engineering degree, and the first real taste of far from home.' },
+      { city: 'Knoxville', country: 'Tennessee, USA', flag: 'us' as const, from: '2017', to: '2020', arrival: 'road' as const, note: 'First job. First IoT product. The company liked it enough to bring me to Europe.' },
+      { city: 'Dundalk', country: 'Ireland', flag: 'ie' as const, from: '2020', to: 'now', arrival: 'crossing' as const, note: "Didn't see this coming. Now it's home." },
     ],
   },
 
