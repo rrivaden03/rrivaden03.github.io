@@ -1,6 +1,16 @@
 import cliffsImg from '../assets/cliffs.jpg';
 import tennisImg from '../assets/tennis-team.jpg';
 
+// Years at PetSafe, worked out at build time so the copy never goes stale.
+// Started in Knoxville in October 2017, so it ticks over each October.
+// The site rebuilds on every push and weekly (.github/workflows/weekly-rebuild.yml).
+const CAREER_START = new Date(2017, 9, 1); // month is 0-based: 9 = October
+const yearWords = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen'];
+const today = new Date();
+const years = today.getFullYear() - CAREER_START.getFullYear() - (today.getMonth() < CAREER_START.getMonth() ? 1 : 0);
+const yearsWord = yearWords[years] ?? String(years);
+export const careerYears = yearsWord.charAt(0).toUpperCase() + yearsWord.slice(1); // "Nine"
+
 export const site = {
   // Rotating subtitle in the hero — add/remove as you like
   roles: ['Firmware Engineer', 'IoT Builder', 'Tennis Fanatic', 'Pixel Chaser', 'Venezuelan in Ireland'],
@@ -20,7 +30,7 @@ export const site = {
 
   skills: {
     technical: [
-      { name: 'Embedded Firmware', blurb: 'Nine years of C, FreeRTOS, and hardware that lies about its own behavior.' },
+      { name: 'Embedded Firmware', blurb: `${careerYears} years of C, FreeRTOS, and hardware that lies about its own behavior.` },
       { name: 'Cloud & IoT', blurb: 'Connecting devices to the cloud and keeping them there. Daily work, not a side skill.' },
       { name: 'Scripting & Tooling', blurb: 'Whatever makes the job less annoying. Usually works on the second try.' },
       { name: 'Web Development', blurb: 'Not the day job, but it shows up. This site is evidence.' },
@@ -43,7 +53,7 @@ export const site = {
     ],
   },
 
-  experienceIntro: "Nine years, two countries, same company. The problems kept changing — new chips, new protocols, new products — and the mission made it easy to stay. Building things that help pet parents feel safe and connected to their animals is the kind of work I would've called a dream job before I knew what a real job looked like. Turns out it was the first one I landed.",
+  experienceIntro: `${careerYears} years, two countries, same company. The problems kept changing — new chips, new protocols, new products — and the mission made it easy to stay. Building things that help pet parents feel safe and connected to their animals is the kind of work I would've called a dream job before I knew what a real job looked like. Turns out it was the first one I landed.`,
 
   experience: [
     {
@@ -89,7 +99,7 @@ export const site = {
   hobbies: [
     { name: 'Tennis', blurb: 'Doubles champion. Serves still pending.', badge: 'Doubles Champs', image: tennisImg, alt: 'Romina and her Leinster League tennis team holding championship shields at Carlow LTC', objectPos: '60% 50%', scale: 1.2 },
     { name: 'Photography', blurb: 'Phone in hand. The crow didn\'t even flinch.', image: cliffsImg, alt: 'A crow perched at the Cliffs of Moher, Ireland', objectPos: 'center' },
-    { name: 'Reading', blurb: 'Dark, tense, mysterious, and somehow also hopeful.', progress: { current: 25, goal: 53 }, genres: ['Thriller', 'Sci-Fi', 'Romance', 'Historical Fiction', 'Non-Fiction'] },
+    { name: 'Reading', blurb: 'Dark, tense, mysterious, and somehow also hopeful.', progress: { current: 35, goal: 40, updated: '2026-12-04' }, genres: ['Thriller', 'Sci-Fi', 'Romance', 'Historical Fiction', 'Non-Fiction'] },
     { name: '& Also', also: [
       'On repeat today: Billy Talent, Rawayana, Bad Bunny, Gorillaz. The algorithm has trust issues.',
       'The sketchbook is full of promising first pages.',
@@ -98,13 +108,14 @@ export const site = {
     ]},
   ],
 
+  // `years` is optional: a stop without it just shows the country.
   journey: {
     tagline: "Left home with two suitcases. This is where they've been.",
     stops: [
-      { city: 'Valencia', country: 'Venezuela', flag: 've' as const, note: 'Home. The reference point for everywhere else.', home: true },
-      { city: 'Ames', country: 'Iowa, USA', flag: 'us' as const, note: 'Cold winters, a Computer Engineering degree, and the first real taste of far from home.' },
-      { city: 'Knoxville', country: 'Tennessee, USA', flag: 'us' as const, note: 'First job. First IoT product. The company liked it enough to bring me to Europe.' },
-      { city: 'Dundalk', country: 'Ireland', flag: 'ie' as const, note: "Didn't see this coming. Now it's home.", current: true },
+      { city: 'Valencia', country: 'Venezuela', flag: 've' as const, years: 'until 2011', note: 'Home. The reference point for everywhere else.', home: true },
+      { city: 'Ames', country: 'Iowa, USA', flag: 'us' as const, years: '2011 – 2017', note: 'Cold winters, a Computer Engineering degree, and the first real taste of far from home.' },
+      { city: 'Knoxville', country: 'Tennessee, USA', flag: 'us' as const, years: '2017 – 2020', note: 'First job. First IoT product. The company liked it enough to bring me to Europe.' },
+      { city: 'Dundalk', country: 'Ireland', flag: 'ie' as const, years: '2020 – now', note: "Didn't see this coming. Now it's home.", current: true },
     ],
   },
 
@@ -152,8 +163,9 @@ export const site = {
   tennisCard: {
     club: 'Dundalk LTC',
     year: '2026',
-    wins: 22,
-    losses: 12,
+    wins: 30,
+    losses: 16,
+    updated: '2026-12-04', // shown as "Updated 4 Dec 2026"; bump it whenever the numbers change
     status: 'Training block · no tournaments right now',
     achievements: [
       'Leinster Spring League Doubles Champions · May 2026',
@@ -162,7 +174,10 @@ export const site = {
   },
 
   now: {
-    reading: { title: 'The Tainted Cup', author: 'Robert Jackson Bennett', genre: 'Fantasy', take: "It's a biopunk whodunnit that has me hooked so far." },
+    // `take` is optional: leave it empty and the line is hidden.
+    reading: { title: 'Sometimes I Scare Myself', author: 'Jeneva Rose', genre: 'Thriller', take: '' },
+    // Fallback only: the card shows the latest film from Letterboxd at build time.
+    // This `take` is shown only while this title is also the latest film there.
     watching: { title: 'Spider-Man: Brand New Day', type: 'Film', genre: 'Superhero Action', take: 'Peter Parker in pain and suffering is what I have been asking for years.' },
   },
 };

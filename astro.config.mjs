@@ -5,7 +5,7 @@ import autoprefixer from 'autoprefixer';
 
 export default defineConfig({
   site: 'https://rominarivadeneira.com',
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: page => !page.includes('/404') })],
   vite: {
     css: {
       postcss: {

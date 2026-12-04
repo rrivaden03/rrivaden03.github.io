@@ -76,7 +76,7 @@ import Flag from './ui/Flag.astro';
             {stop.home && <Tag class="!py-0.5 !px-2">home</Tag>}
             {stop.current && <Tag variant="zest" class="!py-0.5 !px-2">now</Tag>}
           </div>
-          <p class="font-body text-xs text-stone-500 mb-3">{stop.country}</p>
+          <p class="font-body text-xs text-stone-500 mb-3">{stop.country}{stop.years && <> · <span class="tabular-nums">{stop.years}</span></>}</p>
           <p class="font-body text-sm text-stone-600 leading-relaxed">{stop.note}</p>
         </div>
       ))}
@@ -97,7 +97,7 @@ import Flag from './ui/Flag.astro';
                 {stop.home && <Tag class="!py-0.5 !px-2">home</Tag>}
                 {stop.current && <Tag variant="zest" class="!py-0.5 !px-2">now</Tag>}
               </div>
-              <p class="font-body text-xs text-stone-500 mb-1">{stop.country}</p>
+              <p class="font-body text-xs text-stone-500 mb-1">{stop.country}{stop.years && <> · <span class="tabular-nums">{stop.years}</span></>}</p>
               <p class="font-body text-sm text-stone-600 leading-relaxed">{stop.note}</p>
             </div>
           </div>

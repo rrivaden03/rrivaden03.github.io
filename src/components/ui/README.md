@@ -18,7 +18,7 @@ Shared pieces every home-page section is built from. Colour tokens live in `tail
 
 - **brand** (navy): engineering, primary actions, heading bar on light surfaces.
 - **zest** (lime): current / now / live, heading bar on dark surfaces.
-- **night** (deep navy): the dark band. Skills (engineer) and Beyond the Code (person) use it so both get the same stage. Text on night uses `white`, `night-soft` or `night-muted`, never stone.
+- **night** (deep navy): the dark band. Skills (engineer) and Off the Clock (person) use it so both get the same stage. Text on night uses `white`, `night-soft` or `night-muted`, never stone.
 - **stone**: all neutrals on light surfaces. For text that carries information, use `stone-500` or darker.
 
 ## Rules of thumb

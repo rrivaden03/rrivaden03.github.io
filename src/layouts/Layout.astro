@@ -1,16 +1,26 @@
 ---
 import '../styles/global.css';
+import { site } from '../data/content';
 interface Props {
   title?: string;
   description?: string;
   ogImage?: string;
+  ogImageAlt?: string;
+  /** Keep the page out of search results (e.g. the 404). */
+  noindex?: boolean;
 }
 const {
   title = 'Romina Rivadeneira',
   description = 'Romina Rivadeneira — Firmware Engineer, IoT Builder, Tennis Fanatic. Venezuelan in Ireland building IoT products at PetSafe Brands.',
   ogImage = '/og.jpg',
+  ogImageAlt = 'Romina Rivadeneira, Firmware & IoT Software Engineer',
+  noindex = false,
 } = Astro.props;
 const siteUrl = Astro.site ?? new URL('https://rominarivadeneira.com');
+const ogImageUrl = new URL(ogImage, siteUrl).href;
+// Only the default card is known to be 1200x630; page-specific images skip the size hints.
+const ogIsDefault = ogImage === '/og.jpg';
+const isHome = Astro.url.pathname === '/';
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -23,36 +33,46 @@ const siteUrl = Astro.site ?? new URL('https://rominarivadeneira.com');
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" href="/apple-touch-icon.png" sizes="180x180" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="canonical" href={Astro.url.href} />
+    {noindex
+      ? <meta name="robots" content="noindex" />
+      : <link rel="canonical" href={Astro.url.href} />}
     <meta name="theme-color" content="#1e3a8a" />
     <title>{title}</title>
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Romina Rivadeneira — Firmware Engineer" />
-    <meta name="twitter:description" content="Venezuelan in Ireland. Building IoT firmware at PetSafe Brands. Tennis fanatic, avid reader, and photographer." />
-    <meta name="twitter:image" content={new URL(ogImage, siteUrl).href} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
     <!-- Open Graph -->
     <meta property="og:site_name" content="Romina Rivadeneira" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={isHome ? 'profile' : 'website'} />
+    <meta property="og:locale" content="en_IE" />
     <meta property="og:url" content={Astro.url.href} />
-    <meta property="og:title" content="Romina Rivadeneira — Firmware Engineer" />
-    <meta property="og:description" content="Venezuelan in Ireland. Building IoT firmware at PetSafe Brands. Tennis fanatic, avid reader, and photographer." />
-    <meta property="og:image" content={new URL(ogImage, siteUrl).href} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    {ogIsDefault && <meta property="og:image:width" content="1200" />}
+    {ogIsDefault && <meta property="og:image:height" content="630" />}
 
-    <script type="application/ld+json" set:html={JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "Romina Rivadeneira",
-      "url": siteUrl.href,
-      "jobTitle": "Firmware & IoT Software Engineer",
-      "worksFor": { "@type": "Organization", "name": "PetSafe Brands" },
-      "sameAs": [
-        "https://github.com/rrivaden03",
-        "https://www.linkedin.com/in/rrivaden/"
-      ]
-    })} />
+    {isHome && (
+      <script type="application/ld+json" set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Romina Rivadeneira",
+        "url": siteUrl.href,
+        "image": new URL('/og.jpg', siteUrl).href,
+        "jobTitle": "Firmware & IoT Software Engineer",
+        "worksFor": { "@type": "Organization", "name": "PetSafe Brands" },
+        "alumniOf": { "@type": "CollegeOrUniversity", "name": "Iowa State University" },
+        "address": { "@type": "PostalAddress", "addressLocality": "Dundalk", "addressCountry": "IE" },
+        "knowsAbout": ["Embedded firmware", "IoT", "FreeRTOS", "Bluetooth Low Energy", "AWS IoT"],
+        "sameAs": Object.values(site.social),
+      })} />
+    )}
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

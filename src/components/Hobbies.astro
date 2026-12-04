@@ -10,6 +10,7 @@ import ListItem from './ui/ListItem.astro';
 import CardTitle from './ui/CardTitle.astro';
 import TextLink from './ui/TextLink.astro';
 import { galleryImage } from '../data/galleryImages';
+import { getLastWatched, stars } from '../data/letterboxd';
 
 const tennis = site.hobbies.find(h => h.name === 'Tennis')!;
 const photography = site.hobbies.find(h => h.name === 'Photography')!;
@@ -25,11 +26,28 @@ const { current: booksRead, goal: bookGoal } = reading.progress!;
 const readPct = bookGoal > 0 ? Math.round(booksRead / bookGoal * 100) : 0;
 // The bar stops at full; the label can still say 112%
 const readBar = Math.min(readPct, 100);
+
+// "as of" stamps for hand-edited numbers, so stale data reads as dated rather than wrong
+const fmtDate = (iso: string, withYear = true) =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString('en-IE', { day: 'numeric', month: 'short', ...(withYear && { year: 'numeric' }) });
+
+// Watching: latest Letterboxd film at build time, else the hand-written fallback
+const feed = await getLastWatched();
+const manual = site.now.watching;
+const watching = feed
+  ? {
+      title: feed.title,
+      meta: ['Film', feed.year].filter(Boolean).join(' · '),
+      rating: feed.rating,
+      watched: feed.watched,
+      take: feed.title.toLowerCase() === manual.title.toLowerCase() ? manual.take : '',
+    }
+  : { title: manual.title, meta: `${manual.type} · ${manual.genre}`, rating: null, watched: '', take: manual.take };
 ---
 <Section id="hobbies" tone="dark">
   <SectionHeading
     tone="dark"
-    title="Beyond the Code"
+    title="Off the Clock"
     intro="What keeps me going when the compiler finally stops yelling at me."
   />
 
@@ -95,7 +113,10 @@ const readBar = Math.min(readPct, 100);
             </div>
           </div>
 
-          <TextLink href={site.social.tennis} tone="dark" external class="mt-4 self-start">Tennis Ireland profile</TextLink>
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <TextLink href={site.social.tennis} tone="dark" external>Tennis Ireland profile</TextLink>
+            <p class="font-body text-xs text-night-muted">Updated <time datetime={site.tennisCard.updated}>{fmtDate(site.tennisCard.updated)}</time></p>
+          </div>
         </Card>
       </div>
     </div>
@@ -148,7 +169,7 @@ const readBar = Math.min(readPct, 100);
           <SubLabel as="p" tone="dark" class="mb-2">Currently</SubLabel>
           <p class="font-display font-bold text-white text-base leading-snug">{site.now.reading.title}</p>
           <p class="font-body text-night-muted text-sm">{site.now.reading.author} · {site.now.reading.genre}</p>
-          <p class="font-body text-night-soft text-sm mt-2 italic">{site.now.reading.take}</p>
+          {site.now.reading.take && <p class="font-body text-night-soft text-sm mt-2 italic">{site.now.reading.take}</p>}
 
           <div class="mt-6">
             <div class="flex justify-between items-baseline mb-1.5 tabular-nums">
@@ -158,6 +179,9 @@ const readBar = Math.min(readPct, 100);
             <div class="h-1.5 bg-night-line rounded-full overflow-hidden">
               <div class="h-full bg-zest rounded-full" style={`width: ${readBar}%`}></div>
             </div>
+            {reading.progress!.updated && (
+              <p class="mt-1.5 font-body text-xs text-night-muted">Updated <time datetime={reading.progress!.updated}>{fmtDate(reading.progress!.updated)}</time></p>
+            )}
           </div>
 
           <div class="flex flex-wrap gap-2 mt-5">
@@ -172,9 +196,17 @@ const readBar = Math.min(readPct, 100);
         <Card tone="dark" class="flex flex-col">
           <CardTitle as="h4" tone="dark" class="mb-4">Watching</CardTitle>
           <SubLabel as="p" tone="dark" class="mb-2">Last Watched</SubLabel>
-          <p class="font-display font-bold text-white text-base leading-snug">{site.now.watching.title}</p>
-          <p class="font-body text-night-muted text-sm">{site.now.watching.type} · {site.now.watching.genre}</p>
-          <p class="font-body text-night-soft text-sm mt-2 italic">{site.now.watching.take}</p>
+          <p class="font-display font-bold text-white text-base leading-snug">{watching.title}</p>
+          <p class="font-body text-night-muted text-sm">
+            {watching.meta}
+            {watching.rating !== null && (
+              <> · <span class="text-zest" role="img" aria-label={`Rated ${watching.rating} out of 5`}>{stars(watching.rating)}</span></>
+            )}
+          </p>
+          {watching.watched && (
+            <p class="font-body text-xs text-night-muted mt-1">Watched <time datetime={watching.watched}>{fmtDate(watching.watched, false)}</time></p>
+          )}
+          {watching.take && <p class="font-body text-night-soft text-sm mt-2 italic">{watching.take}</p>}
           <TextLink href={site.social.letterboxd} tone="dark" external class="pt-4 self-start">Letterboxd profile</TextLink>
         </Card>
 
